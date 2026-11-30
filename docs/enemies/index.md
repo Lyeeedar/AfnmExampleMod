@@ -51,15 +51,10 @@ Combine cyclic rotations, random selections, and conditional overrides to create
 
 ## Enemy Registration
 
-Enemies are not directly registered through the ModAPI. Instead, they are integrated into the game through events and locations:
+Define an [`EnemyEntity`](enemy-structure.md) and give each [stance](enemy-structure.md#stances) its ordered list of [`Technique` objects](../combat/techniques.md#complete-technique-interface). Use the enemy definition in whichever encounter should start the fight.
 
-### Integration Methods
-
-- **Event Combat Steps**: Use `combat` event steps to trigger enemy encounters
-- **Location Enemies**: Add enemies to locations as exploration encounters or specific combat events
-- **Quest Integration**: Incorporate enemies into quest objectives and storylines
-
-See the [Events](../events/) documentation for combat step implementation and [Locations](../locations/) for enemy placement strategies.
+- **Script a fight with custom outcomes.** Put the definition in the `enemies` array of a [combat step](../events/steps/combat.md). Set `victory` and `defeat` to the steps that should follow each result. Test the fight by triggering the containing event.
+- **Add a roaming opponent.** Pass a `LocationEnemy` entry to [`window.modAPI.actions.addEnemiesToLocation`](../concepts/modapi.md#modifying-existing-locations) with the key of a location that already exists. Set `enemy` to your definition, `intro` to the steps shown before combat (or `[]`), and `rarity` to control how often exploration selects it relative to other encounters. Set `condition` to a flag expression to gate eligibility, or use `''` for an encounter with no condition. Explore the location with the condition met to test it.
 
 ## Getting Started
 
@@ -69,4 +64,4 @@ To implement your enemy concept:
 2. Use the [Design Guide](design-guide.md) to translate your concept into stance rotations
 3. Study [Behavior Patterns](behavior-patterns.md) for advanced conditional logic
 4. Check [Examples](examples.md) for complete implementations
-5. Integrate your enemy through [Events](../events/) or location encounters
+5. Choose an [encounter registration path](#enemy-registration) and test the fight
