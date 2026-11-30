@@ -95,6 +95,24 @@ Call `makeExchange(myCurrency, myReward)` with your registered definitions and p
 
 Use the [packaging and testing guide](../guides/packaging-testing) to load the mod. Obtain the currency through your mod's reward route, then check a purchase deducts the intended amount and reduces stock. Test accepted and unaccepted sell items, and confirm a second market at the same location keeps independent stock. For rotation, use more listings than `stockCount`, advance a calendar month, and check both the new offers and that reopening the shop preserves purchases.
 
+## Add relic and attunement services
+
+Place a `LocationBuilding` with `kind: 'relicAppraiser'` where players should identify relics collected from your content. An appraiser identifies eligible unidentified relics from inventory for spirit stones. The game sets the price per relic based on its realm. The building definition controls where the service is available and when it opens.
+
+Use `kind: 'attunementExtractor'` where players should be able to recover an attunement before replacing a piece of equipment. The extractor removes one chosen attunement from an inventory or equipped clothing item, talisman, artefact, mount, cauldron, or flame. It returns a combat or crafting attunement gem according to the chosen attunement, and the equipment keeps its other attunements. Combat gems can be applied to clothing, talismans, artefacts, and mounts. Crafting gems can be applied to cauldrons and flames. Applying a gem replaces the destination's existing attunements.
+
+Put either building in your [location's `buildings` array](location-structure#buildings) before calling `window.modAPI.actions.addLocation`. For a location that already exists, use its name with [`addBuildingsToLocation`](../concepts/modapi#modifying-existing-locations). Set the building’s [`condition`](building-types#conditional-availability) to a [flag expression](../concepts/flags) to gate access behind a story milestone. Omit it to offer the service whenever the location is accessible.
+
+For example, unlock appraisal at an existing settlement when your quest sets the global flag `myModRelicWorkshopOpen` to `1`:
+
+```typescript
+window.modAPI.actions.addBuildingsToLocation(locationName, [
+  { kind: 'relicAppraiser', condition: 'myModRelicWorkshopOpen == 1' },
+]);
+```
+
+[Load your mod](../guides/packaging-testing) and visit the location before and after setting the flag. Test appraisal with an unidentified relic and enough spirit stones. For an extractor, bring a piece of equipment with multiple attunements and check that extracting one adds the matching gem and leaves the others on the item.
+
 ## Quick Reference
 
 ### Core Properties
@@ -105,8 +123,8 @@ Every location requires these essential fields:
 {
   name: string;                  // Unique identifier
   description: string;           // Narrative description
-  image: string;                // Background image path
-  icon: string;                 // Map icon path
+  image: string;                 // Background image path
+  icon: string;                  // Map icon path
   screenEffect: ScreenEffectType; // Visual atmosphere
   music: MusicName;             // Background music
   ambience: AmbienceName;       // Ambient sound effects
