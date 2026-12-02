@@ -45,7 +45,7 @@ Every mod screen receives a `screenAPI` prop containing three main categories of
 
 ### React and Material UI Versions
 
-The current template uses React **19.3** and Material UI **9.4**, matching AFNM 0.7.16. Write JSX components in **`.tsx` files**; the template already enables JSX compilation.
+Write JSX components in **`.tsx` files**. The template enables JSX compilation.
 
 Import components and icons from the package roots so Webpack uses the game's shared `React`, `MaterialUI`, and `MaterialUIIcons` runtimes:
 
@@ -58,7 +58,7 @@ import { Close as CloseIcon } from '@mui/icons-material';
 
 The screen snippets below assume these imports are present.
 
-MUI 9 removes direct system styling props. Put layout, spacing, sizes, and colours inside `sx`:
+Put layout, spacing, sizes, and colours inside `sx`.
 
 {% raw %}
 ```tsx
@@ -67,8 +67,6 @@ MUI 9 removes direct system styling props. Put layout, spacing, sizes, and colou
 </Box>
 ```
 {% endraw %}
-
-See the [MUI 9 migration guide](https://mui.com/material-ui/migration/upgrade-to-v9/) when adapting older screens.
 
 ### Hooks for Game State
 
@@ -539,55 +537,6 @@ actions.setModData("myMod", "myField", 4)
 
 This supports arbitrarily objects, so you can store whole data structures in your mods particular data area. You can even inspect and build off data from other mods, if you desire.
 
-## Persistent Overlays
+## Add a control to an existing dialog
 
-Sometimes you need UI that survives all screen transitions — location changes, combat, events, crafting, and dialogs. In that case, mount a persistent overlay to `document.body` instead of using `addScreen()` or `injectUI()`.
-
-### When to Use a Persistent Overlay
-
-- The UI must be accessible from every screen (e.g., a chat panel, status monitor, or advisor)
-- Slot-by-slot `injectUI()` injection would become a maintenance burden
-- The user needs ongoing access from anywhere in the game
-
-### When NOT to Use a Persistent Overlay
-
-- The action belongs to a single dialog or screen — use `injectUI()` instead
-- The action belongs to a single full-page context — use `addScreen()` instead
-- A lightweight button or readout is enough — prefer `injectUI()`
-
-### Example: Mounting a Persistent Overlay
-
-```typescript
-function mountOverlay() {
-  if (document.getElementById('my-mod-overlay')) return;
-
-  const container = document.createElement('div');
-  container.id = 'my-mod-overlay';
-  container.style.cssText = 'position:fixed;top:8px;right:8px;z-index:9999;pointer-events:auto;';
-  document.body.appendChild(container);
-
-  const ReactDOM = (window as any).ReactDOM;
-  const root = ReactDOM?.createRoot?.(container);
-  if (root) {
-    root.render(<MyOverlayApp />);
-  }
-}
-```
-
-### Combining Approaches
-
-You can combine a persistent overlay with `injectUI()` entry points. For example, mount a chat overlay to `document.body` and inject a shortcut button into the combat-victory dialog:
-
-```typescript
-// Persistent overlay — always visible
-mountOverlay();
-
-// Injected entry point — appears only in combat victory dialog
-window.modAPI.injectUI('combat-victory', (api, inject) => {
-  inject(
-    '[aria-live="assertive"]',
-    <button onClick={() => openChat()}>Ask Advisor</button>,
-    'after',
-  );
-});
-```
+Use `window.modAPI.injectUI(slotName, generator)` when your tool belongs in a dialog the game already opens. For example, register with `combat-victory` to show a post-fight reminder alongside the existing results. The slot mounts the injected content when the dialog is open. Follow the [dialog tool example](best-practices.md#add-a-tool-to-a-dialog) for registration and testing, and see the [UI Injection reference](../concepts/modapi.md#ui-injection) for placement options. Use [screen registration](#registering-your-screen) for a tool that needs a full page with its own navigation.
