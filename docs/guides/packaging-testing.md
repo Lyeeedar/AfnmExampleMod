@@ -12,7 +12,7 @@ Build the same ZIP you intend to distribute, install it locally, and test the ro
 
 ## Building Your Mod Package
 
-Set `name`, `version`, `description`, and `author.name` in your project's `package.json`. The template uses `name` and `version` for the ZIP filename and embeds the metadata in the JavaScript bundle. The entry point in `src/mod.ts` imports your content and exports `getMetadata()`, which the game calls when it loads the mod. The template supplies `gameVersion` from `afnm-types`, so keep that dependency aligned with the game version you are testing. See [Project Setup](project-setup#keeping-dependencies-compatible).
+Set `name`, `version`, `description`, and `author.name` in your project's `package.json`. The template uses `name` and `version` for the ZIP filename and embeds the metadata in the JavaScript bundle. The entry point in `src/mod.ts` imports your content and default-exports an object with a `getMetadata()` method. Webpack exposes this object to the game, which calls the method during loading. The template supplies `gameVersion` from `afnm-types`, so keep that dependency aligned with the game version you are testing. See [Project Setup](project-setup#keeping-dependencies-compatible).
 
 From the project root, run:
 
@@ -57,7 +57,7 @@ If the build cannot resolve an image, check the import path relative to the sour
 | Symptom | What to check |
 | --- | --- |
 | The local ZIP is missing from mod loading | Check the platform-specific directory above, the `.zip` extension, and that the archive is directly inside `mods/`. |
-| The ZIP is found but fails to load | Check the mod loading error for the failing step. Verify that `mod.js` is at the archive root, that `src/mod.ts` exports the template's `getMetadata()`, and that it imports your registration code. |
+| The ZIP is found but fails to load | Check the mod loading error for the failing step. Verify that `mod.js` is at the archive root, that `src/mod.ts` keeps the template's default export with its `getMetadata()` method, and that it imports your registration code. |
 | The mod loads but its content is missing | Trace both registration and distribution. For example, `window.modAPI.actions.addItem()` registers an item definition, and `addItemToShop()` places stock in a shop. Check the names used by both calls and the authored availability requirements. See the [ModAPI reference](../concepts/modapi). |
 | Content appears but artwork is missing | Check the source import, inspect the ZIP for the emitted asset, and retest with the rebuilt archive. |
 

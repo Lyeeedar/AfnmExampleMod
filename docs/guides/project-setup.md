@@ -22,13 +22,11 @@ Think of this as setting up a workshop with all the right tools before you start
 
 ### What You Need
 
-Before we begin, you'll need to install a few tools. Don't worry - they're all free and we'll walk through each one.
-
-**Required Tools:**
+Before we begin, let's get the tools you'll need.
 
 ### 1. Node.js (JavaScript Runtime)
 
-Node.js lets us run the build tools that compile and package your mod. Install **Node.js 22 or newer**; Node.js 18 is too old for the current dependency stack.
+Node.js runs the tools that compile and package your mod. Install **Node.js 22 or newer**.
 
 **Windows Installation:**
 
@@ -37,17 +35,11 @@ Node.js lets us run the build tools that compile and package your mod. Install *
 3. Run the downloaded installer (.msi file)
 4. Restart any open command prompts after installation
 
-**Verify it worked:**
-
-```bash
-# Open Command Prompt or PowerShell and run:
-node --version
-# Should show v22.x or newer (for example, v24.x)
-```
+Run `node --version` to verify the installation. It should show v22.x or newer.
 
 ### 2. Code Editor (VS Code Recommended)
 
-You can use any text editor, but VS Code provides the best experience with auto-completion and error highlighting.
+You can use any text editor, but VS Code provides auto-completion and error highlighting.
 
 **Windows Installation:**
 
@@ -57,96 +49,41 @@ You can use any text editor, but VS Code provides the best experience with auto-
 
 ### 3. Git (Version Control)
 
-Git helps you manage your code changes and download the mod template.
-
-**Windows Installation:**
-
-1. Go to [Github Desktop](https://desktop.github.com/download/)
-2. Download and run the installer
-3. Use default settings (they're fine for our needs)
+Git helps you manage code changes and download the mod template. For a graphical client, install [GitHub Desktop](https://desktop.github.com/).
 
 ## Getting the Mod Template
 
-Now that your tools are installed, let's get the starter template for your mod.
-
 ### Step 1: Choose Your Base Template
 
-You have two options to start your project from:
-
-**Option A: Standard Template** _Best if you want a simple setup with only the required features, or don't use AI assistants_
-
-**Visit the template:** [AFNM Example Mod](https://github.com/Lyeeedar/AfnmExampleMod)
-
-**Option B: Agent Mod Template (Unofficial)**
-_Best if you use AI coding agents (Cursor, Claude Code, Copilot, Windsurf, Cline, etc.) or want a modern bun-based scaffold with runtime validation and Workshop packaging built in._
-
-_Note: This is managed by a community member, so theres is no guarantee of support._
-
-**Visit the template:** [AFNM Agent Mod Template](https://github.com/lemon07r/AfnmAgentModTemplate)
+- [AFNM Example Mod](https://github.com/Lyeeedar/AfnmExampleMod) is the standard template used in this guide.
+- [AFNM Agent Mod Template](https://github.com/lemon07r/AfnmAgentModTemplate) is a community-maintained Bun template with runtime validation and Workshop packaging.
 
 ### Step 2: Download the template
 
-1. Click the green **Code** Button.
-2. Click **Open with Github Desktop**.
-3. Leave all settings as default, they are fine for our purposes
-
-Once done, Github Desktop will download the repository to your machine. 
+1. Click the green **Code** button.
+2. Click **Open with GitHub Desktop** and clone the repository.
 
 ### Step 3: Open Your Project
 
-1. Click **Open with VS Code** in Github Desktop
-
-VS Code will open with your project files visible in the sidebar.
+Click **Open with VS Code** in GitHub Desktop. The project files appear in the VS Code sidebar.
 
 ### Step 4: Install Project Dependencies
 
-Dependencies are pre-built code libraries that your mod uses (like TypeScript compiler, build tools, etc.).
-
-**In VS Code:**
-
-1. **Open the terminal:** View → Terminal (or Ctrl+`)
-2. **Run the install command:**
-   ```bash
-   npm install
-   ```
-
-**What this downloads:**
-
-- TypeScript compiler and AFNM type definitions (for auto-completion)
-- Webpack and ts-loader to compile and bundle your mod
-- React 19.3, React DOM 19.3, and Material UI 9.4 for custom interfaces
-- Translation extraction and ZIP packaging tools
-
-**This may take 1-2 minutes.** You'll see a progress indicator as packages download.
-
-**Success indicators:**
-
-- No red error messages
-- A new `node_modules/` folder appears in your project
-- VS Code shows TypeScript IntelliSense when you open `.ts` files
-- Resolve engine or peer-dependency warnings before continuing; they can indicate an incompatible Node.js or UI package version
+In VS Code, open **View → Terminal** and run `npm install` from the project root. This installs the type definitions, compiler and packaging tools, as well as the UI dependencies. Check that a `node_modules/` directory appears and that VS Code shows IntelliSense in TypeScript files. Resolve engine or peer-dependency warnings before continuing.
 
 ### Keeping Dependencies Compatible
 
-This template targets **AFNM 0.7.16** and pins `afnm-types` to that version. Its type definitions require `@mui/material` and `@mui/icons-material` **9.4.x or a compatible later 9.x release**. React, React DOM, and their type packages use **19.3.x**; the template uses TypeScript **6.0.3 or newer within 6.x**.
+Match your `afnm-types` version to the game you use for testing. The package provides the types used by `npm run typecheck` and the `GAME_VERSION` constant that the template puts in its mod metadata. The current template pins `afnm-types` to `0.7.23` for AFNM 0.7.23.
 
-When updating an existing mod to this template's versions, update the related packages together:
+For a mod targeting AFNM 0.7.23, install that exact release in your mod project and check your code against it.
 
 ```bash
-npm install @mui/material@^9.4.0 @mui/icons-material@^9.4.0 @reduxjs/toolkit@^2.13.0 react@^19.3.0 react-dom@^19.3.0
-npm install --save-dev afnm-types@0.7.16 @types/react@^19.3.0 @types/react-dom@^19.3.0 typescript@^6.0.3
+npm install --save-dev --save-exact afnm-types@0.7.23
 npm run typecheck
 npm run build
 ```
 
-Commit both `package.json` and `package-lock.json` so collaborators install the same dependency versions. Use `npm ci` to install from an unchanged lockfile. Do not use `--force` or `--legacy-peer-deps` to bypass a version mismatch.
-
-Material UI 9 removes direct styling props such as `<Box display="flex" mt={2}>`. Move these into `sx`, as shown in [Adding Screens](../advanced-mods/adding-screens). For other component changes, see the [official MUI 9 migration guide](https://mui.com/material-ui/migration/upgrade-to-v9/).
-
-**Common Issues:**
-
-- **"npm: command not found"** - Node.js wasn't installed correctly. Reinstall, or restart vscode if you have already installed.
-- **Permission errors on Windows** - Try running VS Code as Administrator, or use PowerShell instead of Command Prompt.
+Use the dependency ranges in the template's `package.json` for React, Material UI and the build tools. Commit both `package.json` and `package-lock.json` so collaborators can install the same dependency versions with `npm ci`. Then [install the ZIP and test your content](packaging-testing#installing-your-mod-for-testing).
 
 ## Personalizing Your Mod
 
@@ -294,14 +231,14 @@ Git helps you track changes and backup your work. Basic workflow:
 
 ```bash
 # Save your current work
-git add .
-git commit -m "Added my first tea item"
+ git add .
+ git commit -m "Added my first tea item"
 
 # Create a branch for new features
-git checkout -b feature/tea-garden-location
+ git checkout -b feature/tea-garden-location
 
 # Push to GitHub (if you forked the repo)
-git push origin main
+ git push origin main
 ```
 
 **Or use GitHub Desktop** for a visual interface: [desktop.github.com](https://desktop.github.com/)
