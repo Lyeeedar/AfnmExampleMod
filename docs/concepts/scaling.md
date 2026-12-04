@@ -43,6 +43,7 @@ interface Scaling {
     scaling: string;      // Same as scaling above (e.g. buff name)
     upgradeKey?: string;
   };
+  multiplier?: Scaling;   // Scale the amount in steps without adding hits
   max?: Scaling;          // Cap the final value
   scalingMax?: Scaling;   // Cap the resolved scaling multiplier before it is multiplied onto value
   divideByStanceLength?: boolean; // Divide the result by the number of techniques in the stance
@@ -78,7 +79,7 @@ The `stat` field accepts any **combat statistic**, **crafting statistic**, **phy
 
 ### Evaluation Formula
 
-The system resolves fields in this fixed order, each layer multiplying or adding onto the result of the previous:
+For the common amount fields below, each operation uses the result of the preceding one.
 
 ```
 output = value
@@ -88,6 +89,7 @@ output *= eqn                           // if eqn is set
 output *= (1 + itemEffectiveness * 0.01) // if isItem is true
 output *= (1 + customScaling.multiplier * customScalingValue) // if customScaling is set
 output += additiveEqn                  // if additiveEqn is set
+output *= multiplier                   // if multiplier is set
 output = apply max cap                 // if max is set
 ```
 
@@ -194,6 +196,18 @@ amount: {
   scaling: 'stacks'  // 30% power x Vitality stacks
 }
 ```
+
+#### Barrier Resistance per stack
+
+To make a barrier last longer under attack, set `stats.barrierDR` on a [buff](../combat/buffs) applied by your technique. Use `value` in percentage points and add `scaling: 'stacks'` to apply that percentage for each stack. Each stack reduces the remaining barrier cost by its percentage. Separate sources also multiply. Use one fixed bonus by omitting `scaling` when stacking the buff should leave its resistance unchanged.
+
+```typescript
+stats: {
+  barrierDR: { value: 25, stat: undefined, scaling: 'stacks' },
+}
+```
+
+Two stacks leave 56.25% of the original barrier cost (75% × 75%). With enough barrier to absorb a hit that would otherwise spend 160 barrier, it spends 90. The stat affects damage absorbed by barrier. To give a fighter barrier to protect in the first place, use a [`barrier` effect](../combat/effects#barrier).
 
 ### Pattern 4: Game State Scaling
 
@@ -340,16 +354,28 @@ stats: {
 
 ### Pattern 9: Hit-Based Increment
 
-**When to use**: Multi-hit techniques where each subsequent hit consumes progressively more of a buff stack.
+Use `amount.multiplier` when a single effect should become stronger at stack thresholds. Use [`hits`](../combat/effects#damage) when you want separate hits, each with its own amount. Both fields accept a `Scaling` object.
+
+To set a stack threshold, use `stat: undefined`, set `scaling` to the exact buff name, and use a fraction between zero and one for `value`. The first step needs the reciprocal of that fraction rounded down. Without `increment`, each extra step requires the same number of stacks. A positive `increment` increases the number of additional stacks needed for each successive step. Missing stacks count as zero. Use `additiveEqn: '1'` inside the multiplier to retain the base amount below the first threshold. Stack counts are read when the effect runs. Use a separate consume effect if you want the attack to spend stacks.
 
 ```typescript
 {
-  value: 0.5,
-  stat: 'power',
-  scaling: flow.name,
-  increment: 5  // First hit costs current stacks; second costs stacks+5; third costs stacks+10; etc.
+  kind: 'damage',
+  amount: {
+    value: 0.5,
+    stat: 'power',
+    multiplier: {
+      value: 1 / 10,
+      stat: undefined,
+      scaling: flow.name,
+      increment: 5,
+      additiveEqn: '1',
+    },
+  },
 }
 ```
+
+With an existing `flow` buff, this deals 50% of power below 10 stacks, 100% at 10, and 150% at 25. The next step is at 45 stacks. Putting the same inner object in `hits` instead produces one, two, or three hits of 50% power at those first three levels. An outer `amount.max`, if supplied, caps the multiplied amount.
 
 ### Pattern 10: Item-Effectiveness Scaling
 
@@ -529,6 +555,8 @@ Link scaling to mastery progression:
 
 ### State-Dependent Effects
 
+Use a conditional `eqn` to apply the crafting effect only below a stability threshold. The equation multiplies the base amount. This sets a base gain of 20 perfection below 30 stability and zero at 30 or higher. See [Crafting Techniques](../crafting/techniques) for the surrounding definition.
+
 ```typescript
 // Desperation bonus
 {
@@ -536,7 +564,7 @@ Link scaling to mastery progression:
   amount: {
     value: 20,
     stat: undefined,
-    eqn: '(stability < 30) * 20'  // Bonus when desperate
+    eqn: 'stability < 30 ? 1 : 0'
   }
 }
 ```
@@ -582,7 +610,7 @@ Link scaling to mastery progression:
    - Effects that should grow with stance size (`multiplyByStanceLength`)
 
 6. **`increment`**:
-   - Multi-hit techniques where later hits should cost more than earlier ones
+   - Stack thresholds that grow farther apart as the amount or hit count increases
 
 ### Balance Considerations
 
