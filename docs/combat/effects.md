@@ -43,7 +43,7 @@ Deals damage to the enemy.
 
 ### `damageSelf`
 
-Deals damage to yourself.
+Deals damage to yourself. Use this effect to give a technique or buff a health cost that scales with a stat or condition. A positive fractional self-damage amount rounds up, so a scaled cost of 0.4 becomes 1 before defenses.
 
 ```typescript
 { kind: 'damageSelf', amount: { value: 0.03, stat: 'maxhp' }, damageType: 'true' }
@@ -590,12 +590,10 @@ amount: {
 
 ## Element Resistance and Amplification
 
-When a technique has one or more element types, the target's resistance for each element is checked. The highest resistance value (positive or negative) is selected and applied to the damage:
+Choose the schools in [Technique.type](techniques.md#hybrid-techniques) to control which resistances affect a hit. A single-school technique uses that school's resistance. A hybrid technique gives each of its schools an equal share of the hit, so the effective resistance is the average of the individual resistances after applying the positive cap to each:
 
 - **Positive resistance** reduces incoming damage, capped at 90% reduction. For example, 50% resistance multiplies damage by 0.5.
 - **Negative resistance** amplifies incoming damage with no lower cap. For example, -20% resistance multiplies damage by 1.2.
-
-The system selects the single most impactful resistance value, so mixing positive and negative values picks whichever helps or hurts the target most.
 
 ```typescript
 // Example: target has 30% Blossom resistance
@@ -603,6 +601,8 @@ The system selects the single most impactful resistance value, so mixing positiv
 
 // Example: target has -15% Blood resistance (vulnerable to blood)
 // A Blood technique dealing 100 damage would deal 115 damage
+// A Blossom/Blood hybrid against both resistances would deal 93 damage
+// (average resistance 7.5%, so 92.5 rounds up)
 ```
 
 This applies only when the technique has element types set. Techniques with no element type skip resistance checks entirely.
