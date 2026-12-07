@@ -44,6 +44,8 @@ interface RecipeItem {
   displaySublime?: boolean;       // Show the sublime result, takes precedence over displayPerfect
   hideFromCompendium?: boolean;   // Keep the recipe out of the compendium
   disableInstantCraft?: boolean;  // Require the manual crafting process even when instant crafting is unlocked
+  instantCraftUnlockFlag?: string; // Lift the recipe's instant-craft block when this flag is 1
+  baseDaysOverrideAfterFlag?: { flag: string; value: number }; // Replace base crafting days when the flag is 1
   forceSublimeCrafting?: boolean; // Forces manual crafts to use a harmony and removes the basic craft option
   complexityMultiplier?: number;  // Scales the Completion and Perfection this recipe demands
 
@@ -150,7 +152,7 @@ interface CraftCustomThreshold {
 
 **How quality tiers work:** A finished craft earns quality tiers based on how well it scores on Perfection. The first tier clears the threshold and is spent reaching the perfect or sublime result; any tiers above that are bonuses. The bar fills as the player works the pot, and a cleared mark turns a distinct colour.
 
-**In events:** When a craft comes out of a crafting event step, the event's `customThreshold` field sets the mark. Clearing it runs the threshold's own event steps in place of the sublime result.
+**In events:** When a craft comes out of a crafting event step, the event's `customThreshold` field sets the mark. See [Reward a quality target](../events/steps/crafting.md#reward-a-quality-target) to give a successful craft that reaches the mark its own outcome branch, and to require Sublime quality when the commission calls for it.
 
 ```typescript
 const myThreshold: CraftCustomThreshold = {
@@ -178,6 +180,20 @@ const myThreshold: CraftCustomThreshold = {
   },
 }
 ```
+
+## Gate instant crafting or shorten crafting time
+
+Use `disableInstantCraft: true` on a recipe registered with `addItem` when you want the player to craft it manually during an introductory quest. Set `instantCraftUnlockFlag` to the [global flag](../concepts/flags.md) the quest sets when finished. The recipe's block lifts only when the flag equals `1`, and the usual eligibility rules for each instant-craft tier still apply. Omit the unlock flag to keep the recipe manual.
+
+Set `baseDaysOverrideAfterFlag` if the milestone should also change the time the recipe takes to craft. The `value` is the base duration in game days before room discounts and completion adjustments. The override applies only when its own flag equals `1` and works independently of the instant-craft gate.
+
+```typescript
+disableInstantCraft: true,
+instantCraftUnlockFlag: 'myModWorkshopCertified',
+baseDaysOverrideAfterFlag: { flag: 'myModWorkshopCertified', value: 2 },
+```
+
+With the flag at `1`, a learned recipe with these fields uses two base days and can be instant-crafted once the chosen tier is eligible. Test the same learned recipe with the flag unset and again after setting it to `1`.
 
 ## Starting Stability
 

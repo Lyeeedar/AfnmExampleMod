@@ -23,10 +23,12 @@ import {
   TriggeredEvent,
   GameEvent,
   GameScreen,
+  RootState,
 } from 'afnm-types';
 
 interface TriggeredEvent {
-  event: GameEvent; // The actual event content to execute
+  event: GameEvent; // Event content and location
+  prepareEvent?: (state: RootState) => GameEvent; // Build content when the trigger fires
   name: string; // Unique identifier for this trigger
   trigger: string; // Condition expression for when to trigger
   screens: GameScreen[]; // Which game screens this can activate on
@@ -53,6 +55,10 @@ interface TriggeredEvent {
 3. **Random Chance** - Applies `triggerChance` probability if specified
 4. **Cooldown Verification** - Ensures cooldown period has passed since last trigger
 5. **Event Execution** - Processes the GameEvent's steps in sequence if all conditions pass
+
+### Prepare content when the trigger fires
+
+Use `prepareEvent` on a definition registered with `window.modAPI.actions.addTriggeredEvent` when the scene needs to refer to something that can change during play, such as the player's current equipment. After the trigger checks pass, the callback receives the current game state and returns the `GameEvent` to start. Read that state to build the event and use event steps for any changes the scene should make. The required `event` supplies the location even when you provide a callback. Set `event.location` to an empty string to use the player's current location. When you omit the callback, the game uses `event` for the content as well.
 
 ### Repeat Penalty
 
@@ -89,6 +95,8 @@ trigger: 'realm >= qiCondensation && visitedLocation == 0'; // High realm, first
 trigger: 'power >= 100 && hasSpecialItem == 1'; // Strong with specific item
 trigger: 'yearMonth >= 6 && yearMonth <= 8'; // Summer months only
 ```
+
+To start a commission only after the player owns a sufficiently high-quality piece, use a condition such as `trigger: 'highestOwnedQuality >= 15'`. This flag is the highest Harmony quality value among items in inventory, storage, equipped gear, and the player's active condensation art. It is `0` if none have a positive value. To test the gate, enter an allowed screen with a fresh save below the threshold, then enter it again with a qualifying item.
 
 ### Screen and Location Targeting
 
