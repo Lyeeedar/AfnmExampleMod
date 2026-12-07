@@ -364,46 +364,7 @@ This is useful when a technique has multiple effect kinds but you only want mast
 
 ### Custom Thresholds
 
-A recipe can define a named **custom threshold** — a quality milestone that runs its own event outcome in place of the sublime one when cleared. This lets a craft award different results depending on how well the player performed beyond mere perfection.
-
-Define the threshold in the recipe:
-
-```typescript
-export const myRecipe: Recipe = {
-  id: 'my_recipe',
-  name: 'Celestial Pill',
-  // ... other fields ...
-  customThreshold: {
-    name: 'Celestial Radiance',
-    threshold: 3, // Clear at 3 perfection tiers above perfect
-    tooltip: 'Achieve true perfection with the celestial radiance.',
-  },
-  sublimeSteps: [{ kind: 'text', text: 'You produce a sublime pill.' }],
-  perfectSteps: [{ kind: 'text', text: 'You produce a perfect pill.' }],
-  outcomeSteps: [
-    // Called when custom threshold is NOT met (falls back to sublime outcome)
-    { kind: 'text', text: 'The pill absorbs the celestial energy.' },
-    // Called when custom threshold IS met
-    { kind: 'text', text: 'The pill blazes with celestial radiance!' },
-  ],
-};
-```
-
-The `CraftCustomThreshold` interface:
-
-```typescript
-interface CraftCustomThreshold {
-  /** Title shown on the quality bar. */
-  name: Translatable;
-  /** Quality tiers the craft has to reach to clear the mark. */
-  threshold: number;
-  /** Tooltip for the bar. A generic line is used when this is unset. Both this and
-   *  the generic line are given `{needed}` (the threshold) and `{name}`. */
-  tooltip?: Translatable;
-}
-```
-
-When the threshold is met, the craft's `outcomeSteps` fires with the threshold's name available via `{name}` in text. When it is not met, the sublime outcome fires instead.
+To show a quality target during a regular craft, set [`RecipeItem.customThreshold`](recipes.md#custom-thresholds). To reward the player for reaching a target during a commission, set [`CraftingStep.customThreshold`](../events/steps/crafting.md#reward-a-quality-target) on the event's crafting step and put the reward steps there.
 
 ## Tooltip Templates
 
