@@ -463,8 +463,10 @@ perfectItem: myCustomCraftedItemPlus,
 ```
 
 **Research System**:
+Use the item's exact name to make it a source of a recipe in the Vault of Infinite Reflections. See [Add to the Research System](../crafting/recipes.md#add-to-the-research-system) for registration and testing.
+
 ```typescript
-window.modAPI.actions.addRecipeToResearch(baseItemName, recipeItem);
+window.modAPI.actions.addResearchableRecipe(baseItemName, recipeItem);
 ```
 
 ### 3. Economic Integration

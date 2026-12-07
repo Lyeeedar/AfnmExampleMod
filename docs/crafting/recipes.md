@@ -215,12 +215,14 @@ modAPI.actions.addRecipeToLibrary(myRecipe);
 
 ### Add to the Research System
 
-Associates a recipe with a base item so players can unlock it through the Vault of Infinite Reflections:
+Use `addResearchableRecipe` when obtaining an item should let the player research a recipe through the Vault of Infinite Reflections. Register the recipe and any mod-owned items with `addItem`, then pass the research item's exact `name`. The action creates a research entry for the item if needed.
 
 ```typescript
 // Players who obtain ancientScroll can research myRecipe
-modAPI.actions.addRecipeToResearch(ancientScroll, myRecipe);
+modAPI.actions.addResearchableRecipe(ancientScroll.name, myRecipe);
 ```
+
+To test the association, obtain the research item with the mod loaded and check that it can be queued at the Vault while the recipe is still unknown. Unveil the finished research and check that the recipe is learned.
 
 ## Full Example
 
