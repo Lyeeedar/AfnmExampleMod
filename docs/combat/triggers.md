@@ -107,7 +107,7 @@ These triggers are based on specific actions taken during combat.
 - **When it triggers:** When the buff owner's buff system fires a specific effect kind
 - **Condition:** Fires as buff effects resolve, distinct from `technique.use.*` which fires for technique effects
 - **Usage:** Reacting to specific buff effect applications
-- **BuffEffectKind values:** `damage`, `damageSelf`, `heal`, `barrier`, `temporaryHealth`, `buffSelf`, `consumeSelf`, `buffTarget`, `consumeTarget`, `negate`, `add`, `multiply`, `merge`, `trigger`, `cleanseToxicity`, `modifyBuffGroup`, `setState`, `convertSelf`, `repair`, `consumeInventoryItem`, `defer`
+- **BuffEffectKind values:** `damage`, `damageSelf`, [`syncPartyHp`](effects.md#syncpartyhp), `heal`, `barrier`, `temporaryHealth`, `buffSelf`, `consumeSelf`, `buffTarget`, `consumeTarget`, `negate`, `add`, `multiply`, `merge`, `trigger`, `cleanseToxicity`, `modifyBuffGroup`, `setState`, `convertSelf`, `repair`, `consumeInventoryItem`, `defer`
 
 ### `actionFailed`
 - **When it triggers:** When the buff owner's technique fails to execute (e.g. due to insufficient resources or conditions not being met)
@@ -487,8 +487,7 @@ Buff conditions and stance rule expressions have access to a set of named variab
 - **Type:** number
 - **Value:** The current combat round, **1-based**, matching the round number shown in the combat UI (Round 1, Round 2, etc.)
 - **Availability:** Read in any buff condition expression and in stance rule condition expressions
-
-> **Note:** Prior to game version 2026-08-09, `round` returned a 0-based value (0 during the UI's Round 1, 1 during Round 2, etc.). If you have existing stance rules that compare `round` to a number, verify they still behave as intended after updating. A rule written as `round == 1` now fires on Round 1 as intended, whereas previously it fired on Round 2.
+- **Usage:** Use `round == 1` to restrict an effect to the opening round.
 
 ### Other common variables
 
@@ -497,6 +496,7 @@ Buff conditions and stance rule expressions have access to a set of named variab
 | `hp` | number | Current HP of the entity |
 | `maxhp` | number | Maximum HP of the entity |
 | `barrier` | number | Current barrier of the entity |
+| `temphp` | number | Current temporary health of the entity. Use `temphp == 0` to gate a temporary health grant on an empty pool. |
 | `power` | number | Current power stat |
 | `{buffName}` | number | Stack count of the named buff (use the actual buff name) |
 | `triggeringStacks` | number | Stack count of the **triggering buff** -- the buff whose hook is currently executing. Only set inside `triggeredBuffEffects` or timing-effect hooks when the trigger fires. Useful for effects that scale with the stacks of the buff that triggered them (e.g. a `defer` effect that reads how many stacks the original `onStackGainEffects` fired with). Unset (undefined) when no triggering buff context exists. |
