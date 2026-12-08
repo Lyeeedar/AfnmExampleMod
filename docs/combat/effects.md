@@ -80,9 +80,21 @@ Restores health.
 }
 ```
 
+### `syncPartyHp`
+
+Redistributes health across the buff holder's combat party. The effect takes one snapshot of the party's average remaining HP percentage, giving each member equal weight regardless of max HP. It then uses that percentage of each living member's own max HP, rounded to the nearest HP, to calculate healing for members below the target and true self-damage for members above it. Defeated members with positive max HP contribute 0% to the average and stay defeated. The effect has no amount to configure and does nothing for a fighter outside a party.
+
+To share the cost of keeping an injured ally alive after each technique, put the effect in the buff's [`afterTechniqueEffects`](buffs.md#aftertechniqueeffects) and apply that buff with `buffSelf` in a [registered technique](techniques.md#stances-and-styles).
+
+```typescript
+afterTechniqueEffects: [{ kind: 'syncPartyHp' }],
+```
+
+For example, two members at 80% and 20% HP get a 50% target. Test with a party whose members have different max HP to see how the same percentage translates into different HP adjustments.
+
 ### `barrier`
 
-Grants barrier (damage absorption).
+Grants barrier (damage absorption). When balancing a barrier-granting technique or a buff that lowers `stats.maxbarrier`, test any combination that pushes the recipient's effective max barrier below zero. A deeper deficit reduces barrier gained from the effect and can stop all gains. It also makes existing barrier decay faster when the holder uses a technique.
 
 ```typescript
 { kind: 'barrier', amount: { value: 0.9, stat: 'power' }, hits: { value: 1, stat: undefined } }
