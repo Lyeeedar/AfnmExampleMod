@@ -473,6 +473,8 @@ craftingBuff: {
 
 Available at Intimate relationship levels for deep qi sharing.
 
+To give the partner a session-specific idle pose or technique reactions, see [Give a Dual Cultivation Partner Custom Poses](character-structure.md#give-a-dual-cultivation-partner-custom-poses).
+
 ```typescript
 interface DualCultivationDefinition {
   condition: string; // Additional requirements

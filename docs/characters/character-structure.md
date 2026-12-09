@@ -90,6 +90,24 @@ The existing `supportImage`, `defensiveImage`, `utilityImage`, `aggressiveImage`
 
 To test, load the mod and check the NPC's ordinary artwork, then start a spar or a [fightCharacter event](../events/steps/fightcharacter.md) against that registered character. Confirm the idle pose and scale, then check any action poses you supplied. If the character can follow or [team up](../events/steps/teamup.md), check their combat artwork in that role too. Repeat with any relevant image-override conditions enabled to verify the intended priority.
 
+## Give a Dual Cultivation Partner Custom Poses
+
+Set `Character.dualCultivationImageOverrides` on a partner you have configured for [dual cultivation](relationship-system.md#dual-cultivation). Use `image` for the partner's idle pose and `receivingImages.satisfaction` or `receivingImages.pain` for a brief reaction when a technique increases the corresponding value. Pain takes precedence if both increase. If the selected entry lacks art for that reaction, the idle pose stays visible.
+
+The last matching entry supplies the whole set of poses. An optional `condition` can check game flags or live session values such as `pain` and `painThreshold`. An optional `lastUsedTechnique` matches the exact name of the most recent technique. If you supply both selectors, both must match. Place a general entry before more specific entries. If the winning entry omits `image` or no entry matches, the partner uses their ordinary character art, including any matching `imageOverride`.
+
+For example, add a pain reaction while keeping the partner's ordinary idle art. Import the artwork as you would for combat and assign the field before [registering the character](#registering-characters):
+
+```typescript
+import wince from '../assets/wei-wince.png';
+
+myCharacter.dualCultivationImageOverrides = [
+  { receivingImages: { pain: wince } },
+];
+```
+
+Start a session with your registered partner and use a technique that increases pain. Check that the reaction appears briefly and then returns to the idle art. For the player's side of the session, see [Give a Player Sprite a Dual Cultivation Pose](player-sprites.md#give-a-player-sprite-a-dual-cultivation-pose).
+
 ## Auction Appearance
 
 If `auctionAppearance` is set, the character can appear as a bidder at the auction house when `condition` on the character is met. The game selects dialogue based on the character's relationship flags — dialogue sets are evaluated in order and the first whose `condition` passes is used.
