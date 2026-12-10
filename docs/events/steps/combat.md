@@ -50,7 +50,7 @@ interface RandomPhaseEnemyBuilder {
 
 - **`enemyBuilders`** (optional) - Each builder assembles one multi-phase enemy when this combat step starts. Use this to vary a boss's middle phases while keeping a recognizable opening and finale. Built enemies join the `enemies` list. Multiple builders produce separate enemies, each with its own phases. See [Building a boss with random phases](#building-a-boss-with-random-phases) for configuration and testing.
 
-- **`playerBuffs`** (optional) - Buffs to apply to the player
+- **`playerBuffs`** (optional) - [Buff definitions](../../combat/buffs.md#buff-interface-reference) applied at the start of the fight to the player and each active party member, including an evoked figment. Use this to give the whole party an encounter-specific boon or restriction. For a location event, set this on the combat step in the event you register with [`addEventsToLocation`](../../concepts/modapi.md#modifying-existing-locations).
 
 - **`numEnemies`** (optional) - Number of enemies to spawn. If set, will select this number randomly from the enemies pool
 
@@ -58,7 +58,7 @@ interface RandomPhaseEnemyBuilder {
 
 - **`fromExploration`** (optional) - Set on wandering-monster combats generated while exploring a location. Gates manifestation combat support, which only accompanies the player during exploration, not arena, spar, or story fights.
 
-- **`soloOnly`** (optional) - When `true`, the fight is a 1-on-1 duel: following-character and expedition-team companion buffs are skipped, so the player faces the enemy alone. Use for solo challenges such as progenitor echoes.
+- **`soloOnly`** (optional) - Set to `true` to skip team-up, following-character, expedition-team and exploration manifestation support for a challenge fight. An evoked figment can still join as a party member and receives any `playerBuffs`.
 
 - **`bgm`** (optional) - Background music for combat
 
