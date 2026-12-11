@@ -355,7 +355,7 @@ The `{killed}` placeholder in hints is replaced with the current kill count for 
 
 ## Mission Hall Quest Step
 
-Requires completing sect missions:
+Use a `missionHall` step after the mission objectives to let the player turn in the quest and claim its rewards.
 
 ```typescript
 interface MissionHallQuestStep {
@@ -377,6 +377,8 @@ Mission hall steps integrate with the sect mission system:
 - Gaining mission experience
 - Accessing mission-specific rewards
 - Consuming special mission items
+
+For a timed hunt with a separate reward claim, put the kill objective before the `missionHall` step. Register the quest with `addQuest` and reference its name in a `SectMission` with `missionType: 'slipCombat'` added through [`addMissionsToLocation`](../concepts/modapi.md#modifying-existing-locations). The Mission Hall gives the player three in-game months from acceptance to reach the hand-in step. Once that step is current, the deadline no longer applies, so the player can return for the reward later. Ordinary offers with `missionType` omitted have no acceptance deadline.
 
 ### Examples
 

@@ -84,6 +84,8 @@ type QuestCategory =
 - Combat and exploration focus
 - Reputation building
 
+For a timed assignment with a separate reward claim, see the [Mission Hall quest step](quest-steps.md#mission-hall-quest-step).
+
 #### Crafting Mission Quests
 
 - Crafting commissions at the Mission Hall
@@ -160,7 +162,7 @@ abandonment: {
 
 On cancellation, the game sets every named global flag to the supplied numeric value and removes the active quest. Only list flags your project owns. Cancellation does not refund payments, return contributed items or undo event effects. Settle any promised refunds through your authored events rather than relying on this field. Also release project reservations in your normal completion and failure paths as needed, since `abandonment.flags` only runs when the player cancels.
 
-Without `abandonment`, `missionHall`, `vaultMission`, `requestBoard` and `craftingMission` quests allow abandonment. Other categories do not. Supplying `abandonment` replaces that default with the step cutoff, including for those mission categories. An empty `flags: {}` is useful when you need the cutoff without reservation cleanup.
+Without `abandonment`, `missionHall`, `vaultMission`, `requestBoard` and `craftingMission` quests allow abandonment. The same default applies to a `guild` quest accepted from its matching guild’s task board. To offer one, register the quest with `addQuest`, set `Quest.guild` to the guild’s name, and add a `rankQuests` entry for the appropriate rank with `quest` set to the quest name in the [guild you register with `addGuild`](../concepts/modapi.md#specialized-content). A guild quest granted directly through an event requires `abandonment` to allow cancellation. Supplying `abandonment` uses the step cutoff for any category. An empty `flags: {}` is useful when you need the cutoff without reservation cleanup.
 
 Register the completed Quest with `window.modAPI.actions.addQuest`, and start it using an [Add Quest step](../events/steps/addquest.md). On a test save with the tutorial completed, cancel at the first and last allowed objectives and check that the reservation flag allows the intended offers again. In a separate run, advance beyond the cutoff and verify cancellation is unavailable. Reaccepting a cancelled quest starts its objectives again and applies `acceptFlags` again, so test that earlier event rewards cannot be repeatedly claimed if you permit reacceptance.
 
