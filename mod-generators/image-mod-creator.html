@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFNM Simple Image Mod Creator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
@@ -33,15 +34,14 @@
   }
   .sprite-card .card-title { color: #c9b37a; font-weight: 600; }
   .sprite-row {
-    display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px;
+    display: grid; grid-template-columns: 145px minmax(0, 1fr) auto auto; gap: 10px;
     align-items: center; padding: 6px 0; border-bottom: 1px solid #2a2a30;
   }
   .sprite-row:last-child { border-bottom: none; }
   .sprite-row .name { color: #b0b0b8; font-size: 0.9rem; }
-  .sprite-row .name small { display: block; color: #6a6a72; font-size: 0.7rem; }
   .sprite-row .thumb {
     width: 48px; height: 48px; border-radius: 4px;
-    background: #2a2a30 center/contain no-repeat; border: 1px solid #444;
+    object-fit: contain; background: #2a2a30; border: 1px solid #444;
   }
   button {
     background: #c9b37a; color: #1e1e22; border: 0; padding: 10px 18px;
@@ -63,6 +63,22 @@
   .status.err { color: #e88; }
   .status.ok { color: #8ec98e; }
   .hint { font-size: 0.8rem; color: #8a8a92; margin: 4px 0 0; }
+  .fields { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fields label { flex: 1 1 130px; }
+  .fields input, .fields select { margin-top: 4px; }
+  .sprite-row input { min-width: 0; }
+  .sprite-row button { padding: 5px 8px; font-size: .8rem; }
+  .sprite-row details { grid-column: 1 / -1; font-size: .82rem; }
+  .sprite-row summary { color: #b0b0b8; padding: 0; }
+  summary { cursor: pointer; color: #c9b37a; padding: 10px 0; }
+  .pack, [data-overrides] fieldset { margin: 14px 0; }
+  [data-variants] .pack { border-left: 2px solid #555; padding-left: 12px; }
+  fieldset { min-width: 0; }
+  @media (max-width: 580px) {
+    body, .sprite-card, fieldset { padding: 8px; }
+    .sprite-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .sprite-row .name { grid-column: 1 / -1; }
+  }
 </style>
 </head>
 <body>
@@ -84,129 +100,220 @@
 
 <fieldset>
   <legend>Player Sprites</legend>
+  <p class="hint">Only the regular idle portrait is required. The game fills missing poses automatically.</p>
+  <p class="hint">Images are centered with transparent padding and saved as WebP (PNG fallback). Idle portraits are 1536 × 1536. All other images are 1024 × 1024. Animated files use a single frame.</p>
   <div id="sprite-list"></div>
   <button id="add-sprite" type="button" class="secondary" style="margin-top: 8px;">+ Add Sprite</button>
 </fieldset>
 
 <div class="actions">
   <button id="build">Build Mod</button>
-  <span id="status" class="status"></span>
+  <span id="status" role="status" class="status"></span>
 </div>
 
 <script>
-const SPRITE_SLOTS = [
-  { key: 'base',              label: 'Base',              hint: 'default pose (required)' },
-  { key: 'aggressive',        label: 'Aggressive',        hint: 'attacking' },
-  { key: 'defensive',         label: 'Defensive',         hint: 'blocking' },
-  { key: 'hit',               label: 'Hit',               hint: 'taking damage' },
-  { key: 'offensive',         label: 'Offensive',         hint: 'offensive technique' },
-  { key: 'support',           label: 'Support',           hint: 'support technique' },
-  { key: 'utility',           label: 'Utility',           hint: 'utility technique' },
-  { key: 'craftingSupport',   label: 'Crafting Support',  hint: 'crafting support technique', optional: true },
-  { key: 'craftingStabilize', label: 'Crafting Stabilize', hint: 'crafting stabilize technique', optional: true },
-  { key: 'craftingRefine',    label: 'Crafting Refine',   hint: 'crafting refine technique', optional: true },
-  { key: 'craftingFusion',    label: 'Crafting Fusion',   hint: 'crafting fusion technique', optional: true },
-];
-
-let nextSpriteUid = 1;
-// sprites: array of { uid, id, name, gender, images: { base: dataUrl, ... } }
-const sprites = [];
+const POSES = {
+  idle: 'Idle / portrait', aggressive: 'Aggressive', defensive: 'Defensive',
+  hit: 'Hit', offensive: 'Offensive', support: 'Support', utility: 'Utility',
+};
+const CRAFTING = {
+  craftingSupport: 'Support', craftingStabilize: 'Stabilize',
+  craftingRefine: 'Refine', craftingFusion: 'Fusion',
+};
+const DUAL = {
+  dualCultivationIdle: 'Idle', dualCultivationSatisfaction: 'Giving satisfaction',
+  dualCultivationPain: 'Giving pain',
+};
 
 const listEl = document.getElementById('sprite-list');
+let nextSpriteUid = 1;
 
-function addSprite(preset) {
-  const data = {
-    uid: nextSpriteUid++,
-    id: preset?.id ?? '',
-    name: preset?.name ?? '',
-    gender: preset?.gender ?? 'male',
-    images: {},
-  };
-  sprites.push(data);
-  renderSprite(data);
+function imageRows(slots, framing = false) {
+  return Object.entries(slots).map(([key, label]) => `
+    <div class="sprite-row">
+      <label class="name">${label}</label>
+      <input type="file" aria-label="${label}" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${key}">
+      <img class="thumb" alt="" hidden>
+      <button type="button" class="secondary" data-clear hidden>Clear</button>
+      ${framing ? `<details>
+        <summary>Adjust framing</summary>
+        <div class="fields">
+          <label>Scale<input type="number" step="any" min="0" placeholder="1" data-scale></label>
+          <label>X (px)<input type="number" step="any" placeholder="0" data-x></label>
+          <label>Y (px)<input type="number" step="any" placeholder="0" data-y></label>
+        </div>
+      </details>` : ''}
+    </div>`).join('');
 }
 
-function removeSprite(uid) {
-  const i = sprites.findIndex(s => s.uid === uid);
-  if (i < 0) return;
-  sprites.splice(i, 1);
-  document.querySelector(`[data-sprite-uid="${uid}"]`)?.remove();
+function addOverride(container) {
+  const item = document.createElement('fieldset');
+  item.innerHTML = `
+    <legend>Dual cultivation override</legend>
+    <button type="button" class="danger" data-remove>Remove override</button>
+    <div class="fields">
+      <label>Condition<input type="text" data-condition placeholder="Always"></label>
+      <label>Last used technique ID<input type="text" data-technique placeholder="Any"></label>
+    </div>
+    ${imageRows({ image: 'Idle', satisfaction: 'Giving satisfaction', pain: 'Giving pain' })}
+  `;
+  item.querySelector('[data-remove]').onclick = () => item.remove();
+  container.append(item);
 }
 
-function renderSprite(data) {
+function createPack(variant = false) {
+  const pack = document.createElement('div');
+  pack.className = 'pack';
+  pack.innerHTML = `
+    ${variant ? `<div class="card-head">
+      <b>Variant</b><button type="button" class="danger" data-remove>Remove variant</button>
+    </div>` : ''}
+    <div class="fields">
+      <label>Pack title (optional)<input type="text" data-title></label>
+      ${variant ? '<label>Condition<input type="text" data-condition placeholder="hp < maxhp / 2"></label>' : ''}
+      <label>Mirror horizontally
+        <select data-flip>
+          <option value="">${variant ? 'Inherit' : 'Default (off)'}</option>
+          <option value="true">Yes</option><option value="false">No</option>
+        </select>
+      </label>
+    </div>
+    <h2>Portrait and combat</h2>
+    ${imageRows(POSES, true)}
+    <details><summary>Crafting</summary>${imageRows(CRAFTING)}</details>
+    <details><summary>Dual cultivation</summary>
+      ${imageRows(DUAL)}
+      <p class="hint">The last matching override wins. Leave both filters blank to match every time.</p>
+      <div data-overrides></div>
+      <button type="button" class="secondary" data-add-override>+ Add override</button>
+    </details>
+  `;
+  if (variant) pack.querySelector('[data-remove]').onclick = () => pack.remove();
+  pack.querySelector('[data-add-override]').onclick = () => addOverride(pack.querySelector('[data-overrides]'));
+  return pack;
+}
+
+function addSprite() {
+  const uid = nextSpriteUid++;
   const card = document.createElement('div');
   card.className = 'sprite-card';
-  card.dataset.spriteUid = data.uid;
+  card.dataset.spriteUid = uid;
   card.innerHTML = `
     <div class="card-head">
-      <div class="card-title">Sprite #${data.uid}</div>
+      <div class="card-title">Sprite #${uid}</div>
       <button type="button" class="danger" data-remove>Remove</button>
     </div>
-    <label>Sprite ID <small>(unique, lowercase-with-dashes)</small></label>
-    <input type="text" data-field="id" value="${escapeAttr(data.id)}">
-    <label>Display Name</label>
-    <input type="text" data-field="name" value="${escapeAttr(data.name)}">
-    <label>Gender</label>
-    <select data-field="gender">
-      <option value="male"${data.gender==='male'?' selected':''}>male</option>
-      <option value="female"${data.gender==='female'?' selected':''}>female</option>
-      <option value="both"${data.gender==='both'?' selected':''}>both</option>
-    </select>
-    <h2>Sprite Images</h2>
-    <p class="hint">Only <b>base</b> is required. Leave others empty to fall back to defaults.</p>
-    <div data-images></div>
+    <div class="fields">
+      <label>Sprite ID<input type="text" data-field="id" placeholder="unique-id"></label>
+      <label>Display name<input type="text" data-field="name"></label>
+      <label>Gender<select data-field="gender">
+        <option>male</option><option>female</option><option>both</option>
+      </select></label>
+    </div>
+    <div data-base></div>
+    <details><summary>Conditional variants</summary>
+      <p class="hint">The first matching variant wins. Blank conditions always match. Omitted fields inherit the base pack.</p>
+      <div data-variants></div>
+      <button type="button" class="secondary" data-add-variant>+ Add variant</button>
+    </details>
   `;
-
-  const imagesEl = card.querySelector('[data-images]');
-  for (const slot of SPRITE_SLOTS) {
-    const row = document.createElement('div');
-    row.className = 'sprite-row';
-    row.innerHTML = `
-      <div class="name">${slot.label}<small>${slot.hint}</small></div>
-      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${slot.key}">
-      <div class="thumb" data-thumb="${slot.key}"></div>
-    `;
-    imagesEl.appendChild(row);
+  if (uid === 1) {
+    card.querySelector('[data-field=id]').value = 'my-image-mod';
+    card.querySelector('[data-field=name]').value = 'Custom Cultivator';
   }
+  card.querySelector('[data-base]').append(createPack());
+  card.querySelector('[data-add-variant]').onclick = () => card.querySelector('[data-variants]').append(createPack(true));
+  card.querySelector('[data-remove]').onclick = () => card.remove();
+  listEl.append(card);
+}
 
-  card.addEventListener('input', (e) => {
-    const f = e.target.dataset.field;
-    if (f) data[f] = e.target.value;
-  });
-  card.addEventListener('change', async (e) => {
-    const key = e.target.dataset.image;
-    if (!key) return;
-    const file = e.target.files[0];
-    if (!file) {
-      delete data.images[key];
-      setThumb(card, key, '');
-      return;
+listEl.addEventListener('click', ({ target }) => {
+  if (!target.matches('[data-clear]')) return;
+  const input = target.closest('.sprite-row').querySelector('[data-image]');
+  input.value = '';
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+listEl.addEventListener('change', ({ target }) => {
+  if (!target.matches('[data-image]')) return;
+  const row = target.closest('.sprite-row');
+  const file = target.files[0];
+  row.querySelector('[data-clear]').hidden = !file;
+  const preview = new Image();
+  preview.className = 'thumb';
+  preview.alt = '';
+  preview.hidden = !file;
+  row.querySelector('.thumb').replaceWith(preview);
+  if (file) {
+    const url = URL.createObjectURL(file);
+    preview.onload = preview.onerror = () => URL.revokeObjectURL(url);
+    preview.src = url;
+  }
+});
+
+async function convertImage(file, size) {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  try {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    const scale = size / Math.max(bitmap.width, bitmap.height);
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    ctx.drawImage(bitmap, Math.floor((size - width) / 2), Math.floor((size - height) / 2), width, height);
+  } finally {
+    bitmap.close();
+  }
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+  if (!blob || !['image/webp', 'image/png'].includes(blob.type)) throw new Error('Could not encode image.');
+  return blob;
+}
+
+// Snapshot files before any asynchronous work. Paths use indices so user-provided
+// IDs and original filenames cannot collide or introduce path components.
+function readPack(pack, path, jobs) {
+  const image = {};
+  const title = pack.querySelector('[data-title]').value.trim();
+  const condition = pack.querySelector(':scope > .fields [data-condition]')?.value.trim();
+  const flip = pack.querySelector('[data-flip]').value;
+  if (title) image.title = title;
+  if (condition) image.condition = condition;
+  if (flip) image.flipX = flip === 'true';
+
+  const overrides = [];
+  for (const item of pack.querySelector('[data-overrides]').children) {
+    const override = {};
+    const filter = item.querySelector('[data-condition]').value.trim();
+    const technique = item.querySelector('[data-technique]').value.trim();
+    if (filter) override.condition = filter;
+    if (technique) override.lastUsedTechnique = technique;
+    for (const input of item.querySelectorAll('[data-image]')) {
+      const key = input.dataset.image;
+      if (!input.files.length) continue;
+      const target = key === 'image' ? override : (override.givingImages ??= {});
+      jobs.push({ target, key, file: input.files[0], path: `${path}/override-${overrides.length + 1}` });
     }
-    const dataUrl = await fileToDataURL(file);
-    data.images[key] = dataUrl;
-    setThumb(card, key, dataUrl);
-  });
-  card.querySelector('[data-remove]').addEventListener('click', () => removeSprite(data.uid));
+    overrides.push(override);
+  }
+  if (overrides.length) image.dualCultivationImageOverrides = overrides;
 
-  listEl.appendChild(card);
-}
-
-function setThumb(card, key, url) {
-  const t = card.querySelector(`[data-thumb="${key}"]`);
-  if (t) t.style.backgroundImage = url ? `url(${url})` : '';
-}
-
-function escapeAttr(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-}
-
-function fileToDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
+  for (const input of pack.querySelectorAll('[data-image]')) {
+    if (input.closest('[data-overrides]')) continue;
+    const key = input.dataset.image;
+    if (input.files.length) jobs.push({ target: image, key, file: input.files[0], path });
+    if (!Object.hasOwn(POSES, key)) continue;
+    const row = input.closest('.sprite-row');
+    const scale = row.querySelector('[data-scale]');
+    const x = row.querySelector('[data-x]');
+    const y = row.querySelector('[data-y]');
+    if (![scale, x, y].every(field => field.validity.valid) || scale.valueAsNumber <= 0) {
+      throw new Error(`${path} / ${key}: enter a positive scale and numeric offsets.`);
+    }
+    if (scale.value) image[key + 'Scale'] = scale.valueAsNumber;
+    if (x.value || y.value) image[key + 'Offset'] = { x: Number(x.value), y: Number(y.value) };
+  }
+  return image;
 }
 
 function setStatus(msg, cls = '') {
@@ -246,7 +353,10 @@ function buildModJs(meta, spriteObjects) {
 
 document.getElementById('add-sprite').addEventListener('click', () => addSprite());
 
-document.getElementById('build').addEventListener('click', async () => {
+const buildButton = document.getElementById('build');
+buildButton.addEventListener('click', async () => {
+  buildButton.disabled = true;
+  const sections = document.querySelectorAll('body > fieldset');
   try {
     const meta = {
       name: document.getElementById('m-name').value.trim(),
@@ -255,30 +365,49 @@ document.getElementById('build').addEventListener('click', async () => {
       description: document.getElementById('m-desc').value.trim(),
     };
     if (!meta.name) return setStatus('Mod name is required.', 'err');
-    if (sprites.length === 0) return setStatus('Add at least one sprite.', 'err');
+    if (!listEl.children.length) return setStatus('Add at least one sprite.', 'err');
 
+    const jobs = [];
     const spriteObjects = [];
     const seenIds = new Set();
-    for (const s of sprites) {
-      const id = s.id.trim();
-      const name = s.name.trim();
-      if (!id) return setStatus(`Sprite #${s.uid}: ID is required.`, 'err');
-      if (seenIds.has(id)) return setStatus(`Sprite #${s.uid}: duplicate ID "${id}".`, 'err');
+    for (const card of listEl.children) {
+      const uid = card.dataset.spriteUid;
+      const id = card.querySelector('[data-field=id]').value.trim();
+      const name = card.querySelector('[data-field=name]').value.trim();
+      const gender = card.querySelector('[data-field=gender]').value;
+      if (!id || !name) throw new Error(`Sprite #${uid}: ID and display name are required.`);
+      if (seenIds.has(id)) throw new Error(`Sprite #${uid}: duplicate ID "${id}".`);
       seenIds.add(id);
-      if (!name) return setStatus(`Sprite #${s.uid}: Display Name is required.`, 'err');
-      if (!s.images.base) return setStatus(`Sprite #${s.uid}: a "base" image is required.`, 'err');
-      const images = {};
-      for (const slot of SPRITE_SLOTS) {
-        const val = s.images[slot.key];
-        if (val) images[slot.key] = val;
-        else if (!slot.optional) images[slot.key] = '';
+      const base = card.querySelector('[data-base] .pack');
+      if (!base.querySelector('[data-image=idle]').files.length) {
+        throw new Error(`Sprite #${uid}: select an idle portrait.`);
       }
-      spriteObjects.push({ id, name, gender: s.gender, sprites: images });
+      const path = `assets/sprite-${uid}`;
+      const image = readPack(base, path, jobs);
+      const variants = Array.from(card.querySelector('[data-variants]').children,
+        (pack, i) => readPack(pack, `${path}/variant-${i + 1}`, jobs));
+      if (variants.length) image.variants = variants;
+      spriteObjects.push({ id, name, gender, image });
     }
 
-    setStatus('Building...');
-    const modJs = buildModJs(meta, spriteObjects);
+    if (typeof JSZip === 'undefined') throw new Error('ZIP library unavailable. Check your connection and reload.');
+    sections.forEach(section => section.disabled = true);
     const zip = new JSZip();
+    // Process one file at a time to bound decoded bitmap memory.
+    for (const [i, job] of jobs.entries()) {
+      const { file, key, target, path } = job;
+      setStatus(`Converting ${i + 1} of ${jobs.length} · ${file.name}`);
+      try {
+        const blob = await convertImage(file, key === 'idle' ? 1536 : 1024);
+        const asset = `${path}/${key}.${blob.type === 'image/webp' ? 'webp' : 'png'}`;
+        zip.file(asset, await blob.arrayBuffer(), { compression: 'STORE' });
+        target[key] = 'mod://' + asset;
+      } catch (error) {
+        throw new Error(`${path} / ${key}: cannot convert "${file.name}". ${error.message}`);
+      }
+    }
+    setStatus('Packaging images…');
+    const modJs = buildModJs(meta, spriteObjects);
     zip.file('mod.js', modJs);
     zip.file('package.json', JSON.stringify({
       name: meta.name,
@@ -297,14 +426,16 @@ document.getElementById('build').addEventListener('click', async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(`Built ${a.download} (${spriteObjects.length} sprite${spriteObjects.length>1?'s':''})`, 'ok');
+    setStatus(`Built ${a.download} (${spriteObjects.length} sprite${spriteObjects.length>1?'s':''}, ${jobs.length} image${jobs.length>1?'s':''})`, 'ok');
   } catch (err) {
-    console.error(err);
     setStatus('Build failed: ' + err.message, 'err');
+  } finally {
+    buildButton.disabled = false;
+    sections.forEach(section => section.disabled = false);
   }
 });
 
-addSprite({ id: 'my-image-mod', name: 'Custom Cultivator', gender: 'male' });
+addSprite();
 </script>
 </body>
 </html>
