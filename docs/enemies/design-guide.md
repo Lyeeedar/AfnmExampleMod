@@ -292,7 +292,7 @@ stanceRotation: [
 
 ### Tournament Fighter Pattern
 
-Full equipment loadout with pills:
+This [equipment and pill setup](enemy-structure.md#equipment--pills) lets the fighter heal twice below half health, at most once per round with the default limit:
 
 ```typescript
 {

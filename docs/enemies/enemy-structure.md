@@ -151,6 +151,10 @@ interface RandomStance {
 
 ### Equipment & Pills
 
+Register custom equipment with `window.modAPI.actions.addItem` and use its exact `name` in each `ItemDesc`. Match the slot to the item's `kind`. Put one `clothing` item in `clothing`, and list `talisman` and `artefact` items in their respective arrays. A robe listed under `artefacts` won't grant its clothing buffs. See the [Tournament Champion loadout](examples.md#tournament-champion).
+
+For `pills`, supply the item definition itself. Each use takes the first unused entry whose condition passes and whose toxicity cost fits within the enemy's limit. Skipped entries remain available. List the same pill twice to allow two uses. The base `pillsPerRound` defaults to 1, so put urgent effects first when several conditions can pass together. See the [Tournament Fighter pattern](design-guide.md#tournament-fighter-pattern).
+
 ```typescript
 {
   clothing?: ItemDesc;       // Worn clothing/armor

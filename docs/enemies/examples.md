@@ -112,6 +112,7 @@ import { qiBurst } from '../techniques/qi/qiBurst';
 // Import items
 import { healingPillII } from '../items/pills/healingPill';
 import { minorSpiritStone } from '../items/currency';
+import { minorProtectionTalisman } from '../items/talismans';
 import { cultivatorRobe } from '../items/equipment';
 
 export const adaptiveCultivator: EnemyEntity = {
@@ -157,7 +158,7 @@ export const adaptiveCultivator: EnemyEntity = {
   ],
 
   // Equipment
-  talismans: [minorProtectionTalisman],
+  talismans: [{ name: minorProtectionTalisman.name }],
   artefacts: [],
 
   // Pill usage
@@ -537,7 +538,7 @@ export const corruptedMonk: EnemyEntity = {
 
 ## Tournament Champion
 
-A fully equipped cultivator with complex tactics:
+A fully equipped cultivator with complex tactics. The [equipment and pill slots](enemy-structure.md#equipment--pills) below assume you registered the robe as clothing, the blade as an artefact and both talismans with `kind: "talisman"`.
 
 ```typescript
 import { EnemyEntity } from 'afnm-types';
@@ -547,7 +548,7 @@ import championImage from '../assets/npc/tournamentChampion.png';
 import { championBlade } from '../items/weapons';
 import { championRobe } from '../items/armor';
 import { speedTalisman, powerTalisman } from '../items/talismans';
-import { combatPillSet } from '../items/pills';
+import { strengthPill, healingPillPlus, lastStandPill } from '../items/pills';
 
 export const tournamentChampion: EnemyEntity = {
   name: 'Weapon Master Chen',
@@ -616,8 +617,9 @@ export const tournamentChampion: EnemyEntity = {
   ],
 
   // Full equipment loadout
-  artefacts: [championBlade, championRobe],
-  talismans: [speedTalisman, powerTalisman],
+  clothing: { name: championRobe.name },
+  artefacts: [{ name: championBlade.name }],
+  talismans: [{ name: speedTalisman.name }, { name: powerTalisman.name }],
 
   // Strategic pill usage
   pills: [
