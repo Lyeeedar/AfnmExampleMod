@@ -1034,6 +1034,19 @@ window.modAPI.hooks.onReduxActionPayload((actionType, payload) => {
 
 Helper functions through `window.modAPI.utils`:
 
+### Listing Character Backups
+
+To build a backup picker, call `await window.modAPI.utils.listSaves()` while a save is loaded. The promise rejects if no save is loaded or the list cannot be retrieved. Each `BackupFileInfo` for the current character has a filename (`name`), a `lastModified` timestamp in milliseconds since the Unix epoch (0 if unavailable), and `metadata` that may be `null`.
+
+To show the most recently modified backups first in an async handler:
+
+```typescript
+const backups = await window.modAPI.utils.listSaves();
+backups.sort((a, b) => b.lastModified - a.lastModified);
+```
+
+After the player confirms a selection, pass its `name` to `await window.modAPI.utils.loadSave(name)`. Loading replaces the current game state.
+
 ### State Access
 
 ```typescript

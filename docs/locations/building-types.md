@@ -367,6 +367,20 @@ foundCondition: Optional. An expression evaluated to determine whether the playe
 
 Per-rumour state: The game tracks which rumours the player has purchased in RumoursBuildingState.purchased (a list of rumour keys). Use this to prevent a rumour from appearing again after purchase, or to show different dialogue when returning to the trader.
 
+### Bloom Altars
+
+To offer Bloom treatment at another [location](location-structure#buildings), use the same unlock condition as the Buried Altar. Both services require the `buriedAltarUnlocked` flag even if you omit the condition. Each service has its own 12-month cooldown shared across all locations.
+
+```typescript
+window.modAPI.actions.addBuildingsToLocation(locationName, [
+  { kind: 'bloomAltar', condition: 'buriedAltarUnlocked' },
+  { kind: 'bloomCleansingAltar', condition: 'buriedAltarUnlocked' }
+]);
+```
+
+- `bloomAltar` adds Bloom corruption and 5 Harmony quality to an uncorrupted artefact, talisman, clothing item, mount, cauldron or flame.
+- `bloomCleansingAltar` removes Bloom corruption and subtracts 5 Harmony quality. The item must have at least 5 Harmony quality.
+
 ### Compression Altar
 
 Core compression service. Grants a temporary buff on use and a permanent breakthroughReward on the first compression at each altar.
