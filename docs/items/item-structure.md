@@ -49,6 +49,7 @@ Items can define upgrades that activate when the item is crafted with a specific
 
 ```typescript
 interface ItemHarmonyUpgrade {
+  buffNames?: [Translatable, Translatable];
   threshold: number;       // Minimum quality tier to activate (1=basic, 2=perfect, 3+=sublime tiers)
   upgradeKey: string;      // Identifier matching upgradeKey on tagged fields
   change: number;          // Amount to add, or multiplier when shouldMultiply is true
@@ -56,6 +57,8 @@ interface ItemHarmonyUpgrade {
   tooltip: Translatable;  // Description of the upgrade
 }
 ```
+
+To name two buffs in one harmony preview, set `buffNames: ['Focus', 'Resolve']` and use `{buff}` in the upgrade's `tooltip`. The preview translates each name and joins them using the player's language. Use the same [upgradeKey](#tagging-fields-with-upgradekey) on both fields to apply the upgrade to both buffs.
 
 ### Tagging Fields with upgradeKey
 
