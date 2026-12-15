@@ -24,7 +24,7 @@ For comprehensive guides on modding AFNM, visit our **[complete documentation si
 
 ## Quick Start
 
-Use **Node.js 22 or newer**. This template targets **AFNM 0.7.16** with **React 19.3** and **Material UI 9.4**. Keep `afnm-types` and the UI packages compatible with the game version you are modding.
+Use **Node.js 22 or newer**. This template targets **AFNM 0.7.23** with **React 19.3** and **Material UI 9.4**. Keep `afnm-types` and the UI packages compatible with the game version you are modding.
 
 1. **Clone/fork** this repository
 2. **Install dependencies**: `npm install`
