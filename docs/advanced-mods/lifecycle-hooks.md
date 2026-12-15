@@ -25,6 +25,8 @@ unsubscribe();
 
 ## Combat Hooks
 
+Seeking through a combat replay can run hooks such as `onCalculateDamage` again. Calculate the result from the supplied arguments, as in the [damage reduction example](#oncalculatedamage). A counter outside combat state can give a different result on replay, and a reward granted inside the callback can repeat. For chance-based effects, call `Math.random()` synchronously during the recorded round action so replay uses the same seed.
+
 ### `onCreateEnemyCombatEntity`
 
 Intercepts the creation of enemy combat entities, allowing modifications to enemy stats, abilities, or equipment before combat begins.
