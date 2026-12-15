@@ -84,6 +84,8 @@ Restores health.
 
 Redistributes health across the buff holder's combat party. The effect takes one snapshot of the party's average remaining HP percentage, giving each member equal weight regardless of max HP. It then uses that percentage of each living member's own max HP, rounded to the nearest HP, to calculate healing for members below the target and true self-damage for members above it. Defeated members with positive max HP contribute 0% to the average and stay defeated. The effect has no amount to configure and does nothing for a fighter outside a party.
 
+Use `afnm-types@0.7.25` to type-check this effect. See [Keeping Dependencies Compatible](../guides/project-setup.md#keeping-dependencies-compatible).
+
 To share the cost of keeping an injured ally alive after each technique, put the effect in the buff's [`afterTechniqueEffects`](buffs.md#aftertechniqueeffects) and apply that buff with `buffSelf` in a [registered technique](techniques.md#stances-and-styles).
 
 ```typescript

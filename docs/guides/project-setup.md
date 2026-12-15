@@ -128,13 +128,13 @@ Dependencies are pre-built code libraries that your mod uses (like TypeScript co
 
 ### Keeping Dependencies Compatible
 
-This template targets **AFNM 0.7.16** and pins `afnm-types` to that version. Its type definitions require `@mui/material` and `@mui/icons-material` **9.4.x or a compatible later 9.x release**. React, React DOM, and their type packages use **19.3.x**; the template uses TypeScript **6.0.3 or newer within 6.x**.
+This template targets **AFNM 0.7.23** and pins `afnm-types` to that version. Its type definitions require `@mui/material` and `@mui/icons-material` **9.4.x or a compatible later 9.x release**. React, React DOM, and their type packages use **19.3.x**; the template uses TypeScript **6.0.3 or newer within 6.x**.
 
 When updating an existing mod to this template's versions, update the related packages together:
 
 ```bash
 npm install @mui/material@^9.4.0 @mui/icons-material@^9.4.0 @reduxjs/toolkit@^2.13.0 react@^19.3.0 react-dom@^19.3.0
-npm install --save-dev afnm-types@0.7.16 @types/react@^19.3.0 @types/react-dom@^19.3.0 typescript@^6.0.3
+npm install --save-dev afnm-types@0.7.23 @types/react@^19.3.0 @types/react-dom@^19.3.0 typescript@^6.0.3
 npm run typecheck
 npm run build
 ```
