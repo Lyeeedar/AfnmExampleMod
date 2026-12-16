@@ -345,7 +345,7 @@ stanceRule: {
 
 Percent-based conditions (Health, Temporary Health, Total Health, Toxicity, Barrier, Enemy Health, element boosts, guardian groups) display a `%` suffix in the UI. All other conditions compare raw values.
 
-Temporary Health absorbs incoming damage after reductions are applied. Before each technique, it normally loses 30% of its current amount, rounded up. Temporary Health Decay Reduction reduces that loss. Account for this when choosing a Temporary Health threshold for a stance that should remain usable across several techniques.
+Temporary Health absorbs incoming damage after reductions are applied. Before each technique, it normally loses 15% of its current amount, rounded up. Temporary Health Decay Reduction reduces that loss. Account for this when choosing a Temporary Health threshold for a stance that should remain usable across several techniques.
 
 `Active Pill Effects` compares a raw count and resolves to the combat expression variable `unique_Pill`. Repeated applications of the same buff name count once. It can also be used as `valueBuff` when comparing another condition against the active pill-effect count:
 
