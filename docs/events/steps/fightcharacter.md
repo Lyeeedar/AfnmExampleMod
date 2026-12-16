@@ -21,6 +21,7 @@ interface FightCharacterStep {
   condition?: string;
   character: string;
   isSpar?: boolean;
+  restoreHpOnDefeat?: boolean;
   spawnCondition?: {
     hpMult: number;
     buffs: Buff[];
@@ -37,6 +38,8 @@ interface FightCharacterStep {
 - **`character`** - Character to fight
 
 - **`isSpar`** (optional) - Whether this is a sparring match. When `true`, the player's HP and any injuries sustained are restored after combat. However, items and qi droplets consumed during the fight are **not** returned — the resource cost of consumables still applies. Use this for training fights and friendly duels where the outcome shouldn't leave the player permanently injured, but should still make them think about what they spend.
+
+- **`restoreHpOnDefeat`** (optional) - Set this to `true` for a challenge the player can retry at their starting HP and injury status after a loss. Spent qi droplets stay spent. Leave `isSpar` unset so damage still carries over on victory.
 
 - **`spawnCondition`** (optional) - HP multiplier and buffs for opponent
 

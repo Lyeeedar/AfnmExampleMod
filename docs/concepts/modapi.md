@@ -122,10 +122,11 @@ window.modAPI.actions.addToSectShop(myRareItem, 1, 'coreFormation', 2.0, 'honour
 
 ```typescript
 window.modAPI.actions.addCharacter(character: Character)
-window.modAPI.actions.addBirthBackground(background: Background)
 window.modAPI.actions.addChildBackground(background: Background, glyph?: React.ReactNode)
-window.modAPI.actions.addTeenBackground(background: Background)
+window.modAPI.actions.addStartingTreasure(treasure: StartingTreasure)
 ```
+
+Use `addChildBackground` for a selectable childhood and `addStartingTreasure` for a starting item bundle. See [Add a character creation choice](../advanced-mods/best-practices.md#add-a-character-creation-choice) for the fields and examples.
 
 ### Cultivation Content
 
@@ -891,7 +892,7 @@ if (modAPI.combat) {
 
 - **`modAPI.combat.getCombatState()`** -- Returns the current `CurrentCombatState`, or `undefined` if not in combat
 - **`modAPI.combat.setCombatState(state)`** -- Overwrites the current combat state (use to modify HP, buffs, round number, etc.)
-- **`modAPI.combat.getCombatLog()`** -- Returns the array of `CombatLogEntry` entries so far
+- **`modAPI.combat.getCombatLog()`** -- Returns a copy of the recorded `CombatLogEntry` entries so far, with messages resolved to strings. If combat recording is disabled, the live log is empty. In a replay callback, you get the replay step’s log. When debugging a fight, check that recording is enabled before treating an empty log as evidence that an effect never fired.
 - **`modAPI.combat.isInCombat()`** -- Returns `true` if a combat is in progress
 
 ### Completion Hooks
