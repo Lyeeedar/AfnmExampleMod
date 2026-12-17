@@ -9,11 +9,14 @@ nav_order: 1
 
 The `Character` interface defines the core structure for all NPCs in the game, from simple merchants to complex companions.
 
+For an NPC with a `sparInteraction`, set `isGeneric: true` on the `Character` to award 3% of the Qi for the NPC's realm and progress on a sparring victory. Omit it or set it to `false` for 15%. The game rounds down and grants this reward before running your `victorySteps`.
+
 ## Core Character Interface
 
 ```typescript
 interface Character {
   name: string; // Unique identifier
+  isGeneric?: boolean; // Set true for generic sparring partners, even those with personal names
   battleLoadout?: BattleArtLoadout; // Authored army-battle arts, equipped according to the character's current rank or realm
   displayName?: Translatable; // Optional display name (localisation key or plain string)
   allegiance: string | undefined; // Faction affiliation
