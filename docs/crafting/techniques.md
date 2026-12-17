@@ -139,7 +139,7 @@ noMaxStabilityLoss: true,
 
 ### Completion (`completion`)
 
-Advances the completion meter:
+Advances the completion meter. Completion gains from techniques and crafting buffs can crit by default. Set `canCrit: false` on the `completion` effect when converting a share of a perfection gain into completion so that a critical perfection gain cannot crit again. Completion boosts still apply.
 
 ```typescript
 {

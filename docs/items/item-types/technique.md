@@ -33,9 +33,13 @@ interface TechniqueItem extends BaseTechniqueItem {
 ```
 
 ### Technique Crystals
+
+Set `crystalCategory` on each crystal you register with `window.modAPI.actions.addItem`. Use `window.modAPI.utils.tr('Fist')` to group it with other Fist crystals, or pass a distinct label for a custom group. Crystals share a group when their translation keys match. The technique lists determine what the crystal can teach.
+
 ```typescript
 interface TechniqueCrystalItem extends BaseTechniqueItem {
   subKind: 'crystal';
+  crystalCategory: TranslatableString;
   techniques: string[];         // Primary techniques
   fallbackTechniques: string[]; // Techniques to drop when the primary techniques are all unlocked. Normally should contain all the techniques for the realms below this one
 }
@@ -78,6 +82,7 @@ export const basicPunchItem: TechniqueItem = {
 // Technique crystal with primary and fallback techniques
 export const fistCrystalII: TechniqueCrystalItem = {
   subKind: 'crystal',
+  crystalCategory: window.modAPI.utils.tr('Fist'),
   kind: 'technique',
   name: 'Technique Crystal II (Fist)',
   description: 'The crystal of an unformed Fist technique. Focus on it to unveil the technique locked within, or convert to Enhancement Dust.',
