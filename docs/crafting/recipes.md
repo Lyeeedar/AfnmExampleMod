@@ -131,6 +131,8 @@ canOvercraft: true,
 
 `canOvercraft: true` allows the player to keep building Perfection beyond the normal target to earn additional bonuses. For example, a perfect batch of 10 gains 2 extra items for each additional full Perfection tier beyond the perfect-result baseline. Quantity bonuses round down. This is a design choice for repeatable supplies, so balance ingredient costs against the larger yield, not just the initial batch.
 
+To make a batch benefit from Production, set `stacks` above 1 on the relevant result item. Manual and instant crafts apply Production to the count after Perfection bonuses, and only if that count exceeds 1. For example, if the batch of 10 reaches 12, 25% Production raises it to 15. Fractional items round down.
+
 Register and distribute the recipe using [Registering Recipes](#registering-recipes-via-the-mod-api). Follow [Test the Recipe Challenge](#test-the-recipe-challenge) and compare a just-perfect result with an overcrafted result. Check the delivered item count for `stacks`, and the resulting item's supported bonuses for `quality`. Test sublime results separately when available, since their bonus baseline differs.
 
 ## Custom Thresholds

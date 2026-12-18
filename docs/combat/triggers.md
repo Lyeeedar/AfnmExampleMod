@@ -267,6 +267,7 @@ These triggers are related to specific game systems and mechanics.
 - **Usage:** Custom trigger-based effects, complex conditional interactions
 - **Properties:**
   - `listenToOpponent: true` - This trigger also fires when the opponent triggers the same event
+  - For a buff listening to its owner's `use.damage` or `critDamage`, an entry containing a `damage` effect can fire at most once across the original hit and all bonus hits it generates. Separate entries can each fire once. Put a reaction that should also run on subsequent hits in its own entry without a `damage` effect.
 - **Examples:** Formation triggers, contingency effects, custom reaction systems
 
 ### `blockTriggerEffects`
