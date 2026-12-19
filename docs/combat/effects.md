@@ -270,7 +270,7 @@ Removes all stacks of the current buff, deleting the buff entirely.
 
 ### `defer`
 
-Defers a list of effect resolutions until after the current effect-scope completes. Deferred effects run in FIFO order, after all currently queued effect resolutions finish. Effects that trigger inside a deferred scope are added to the same FIFO queue and run after the current entry.
+By default, `defer` waits until the current effect chain finishes. In [`onRoundStartEffects`](triggers.md#onroundstarteffects), set `scope: 'roundStart'` to wait until all round-start buffs for that entity have run. Use this when a follow-up needs to include stacks granted by other round-start buffs. Outside a round-start batch this setting falls back to the current effect chain. Deferred effects run in FIFO order, after all currently queued effect resolutions finish. Effects that trigger inside a deferred scope are added to the same FIFO queue and run after the current entry.
 
 ```typescript
 {

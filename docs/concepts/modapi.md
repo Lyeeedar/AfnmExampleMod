@@ -95,6 +95,24 @@ Code using `api.actions.startEvent`, `startCombat`, `setModData`, or `removeModD
 
 Add new content through `window.modAPI.actions`:
 
+### World Aspects
+
+To offer a new main aspect in the Life Flourishing inner world, call `window.modAPI.actions.addWorldAspect` before the player enters it. Use a nonblank ID unique across major and minor aspects. Set `minor: true` for a slot-only aspect that requires a separate unlock.
+
+Look up a template by ID in `window.modAPI.gameData.worldAspects`. This example keeps Illusion's artwork and development bonuses and changes its essence output to half a stack per month. Fractional amounts accumulate across months.
+
+```typescript
+const base = window.modAPI.gameData.worldAspects.illusion;
+window.modAPI.actions.addWorldAspect({
+  ...base,
+  id: 'myMod.deepIllusion',
+  displayName: 'Deep Illusion',
+  essenceGeneration: base.essenceGeneration.map(entry => ({ ...entry, perMonth: 0.5 })),
+});
+```
+
+If you replace `developmentThresholds`, supply arrays for `sect`, `workshop`, `city`, `shrine`, and `altar`. Each threshold met adds one tier. Set `requiredProvinces` to the number of connected provinces of that aspect needed, counting the development site itself.
+
 ### Items and Equipment
 
 ```typescript

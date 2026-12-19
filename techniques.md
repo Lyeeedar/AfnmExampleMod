@@ -15,14 +15,14 @@ Techniques are active combat abilities that players use to deal damage, apply bu
 ```typescript
 import {
   TechniqueEffect,
-  RealTechniqueElement,
+  TechniqueElement,
 } from 'afnm-types';
 
 interface Technique {
   // Identity
   name: string; // Display name
   icon: string; // Visual representation
-  type: 'origin' | TechniqueElement | RealTechniqueElement[]; // School type: single school, array for hybrid techniques, or 'origin'
+  type: 'origin' | TechniqueElement | TechniqueElement[]; // School type: single school, array for hybrid techniques, or 'origin'
   realm?: Realm; // Minimum cultivation level
   tooltip?: string; // Custom description (auto-generated if omitted)
 
@@ -90,25 +90,21 @@ type: 'celestial'; // Pure celestial technique
 
 ### Hybrid Techniques
 
-The `type` is an **array** of two distinct schools. Hybrid techniques fire `use.<school>` triggers for **each** school in the array, allowing effects that listen on multiple schools to respond to a single technique use:
+Set `type` to an **array** of schools. Each distinct school fires its own `use.<school>` trigger once. Include `'none'` to trigger Neutral listeners too.
 
 ```typescript
 type: ['celestial', 'fist']; // Fires both use.celestial and use.fist
 ```
 
-For example, a Sinew-Bound Wraps listener on `damageHp-fist` will now correctly trigger when a hybrid `['celestial', 'fist']` technique deals damage, because the hybrid fires `use.fist` in addition to `use.celestial`.
+For example, a Sinew-Bound Wraps listener on `damageHp-fist` responds when a hybrid `['celestial', 'fist']` technique deals HP damage because Fist is one of its damage schools.
 
 ### Origin Techniques
 
-The `type` is the literal `'origin'`. Origin techniques fire `use.<school>` for every non-`none` school simultaneously, and use a single `use.origin` trigger instead of one per school. They represent techniques that draw on every cultivation path:
+Set `type` to `'origin'` to fire only `use.origin` for school usage. A listener on `use.fist` will not react.
 
 ```typescript
 type: 'origin'; // Fires use.origin (not one per school)
 ```
-
-### RealTechniqueElement
-
-The array form of `type` uses `RealTechniqueElement[]` which is `TechniqueElement` excluding `'none'`. Only the six real schools may appear in hybrid arrays.
 
 ### Primary Schools
 
