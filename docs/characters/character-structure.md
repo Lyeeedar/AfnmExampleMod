@@ -74,6 +74,12 @@ interface Character {
 }
 ```
 
+## Dialogue Poses
+
+To change an NPC's expression for a line, import the artwork as shown [below](#separate-combat-artwork) and set `poses: { smiling: smilingImage }` on the [registered character](#registering-characters), where `smilingImage` is your imported image. Set `pose: 'smiling'` on the [speech step](../events/steps/speech.md) for that speaker. The step's `character` must match the active speaker for the pose to appear.
+
+Use a `SpeechPose` key such as `smiling`, `angry`, or `worried` in both places. The last matching `imageOverride` supplies its own `poses` map. For a costume change, put the matching expressions on that override. If the requested pose is missing, the speaker uses the active outfit's `image`.
+
 ## Separate Combat Artwork
 
 Set `Character.combatIdleImage` when an NPC needs a battle-ready idle pose while keeping their ordinary conversation artwork. It is an optional image URL on the top-level [Character interface](#core-character-interface), alongside `image` and `portrait`. The combat idle image also applies when the character supplies a following or team-up combat buff.

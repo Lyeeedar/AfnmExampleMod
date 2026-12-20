@@ -32,6 +32,8 @@ export interface TokenItem extends ItemBase {
 **Purpose**: Currency or exchange items
 **Usage**: Trade, quests, or special vendors
 
+To let players sell a token for spirit stones, set a positive [`valueTier`](../item-structure.md) on the token, for example `valueTier: 1` for the base price multiplier. Omit it or set it to `0` to reserve the token for exchanges.
+
 ### Trophy Items
 ```typescript
 export interface TrophyItem extends ItemBase {

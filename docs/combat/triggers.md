@@ -142,6 +142,10 @@ These triggers relate to spending and consuming resources during combat.
 
 These triggers relate to taking or dealing damage and healing.
 
+### `damageHpOrBarrier-fist`
+- **When it triggers:** Once per Fist hit that damages health, a barrier, or both. The `damage` variable combines both amounts.
+- **Usage:** Set `trigger: 'damageHpOrBarrier-fist'` in a [buff's `triggeredBuffEffects`](buffs.md) to build stacks even against shielded opponents. A hit that removes 30 barrier and deals 20 health damage triggers once with `damage` equal to 50.
+
 ### `takeDamage`
 - **Condition:** Triggered every time the entity receives unblocked damage from any source (after defense calculations)
 - **Usage:** Damage-based reactions, defensive responses, damage-triggered effects
