@@ -63,6 +63,7 @@
   .status.err { color: #e88; }
   .status.ok { color: #8ec98e; }
   .hint { font-size: 0.8rem; color: #8a8a92; margin: 4px 0 0; }
+  #add-controls { position: sticky; top: 0; background: #1e1e22; padding: 8px 0; z-index: 1; }
   .fields { display: flex; gap: 12px; flex-wrap: wrap; }
   .fields label { flex: 1 1 130px; }
   .fields input, .fields select { margin-top: 4px; }
@@ -84,7 +85,7 @@
 <body>
 
 <h1>AFNM Simple Image Mod Creator</h1>
-<p class="hint">Fill in your mod details, add one or more player sprites, then click <b>Build Mod</b> to download a ready-to-use <code>.zip</code>. Drop the zip into the game's <code>mods/</code> folder.</p>
+<p class="hint">Fill in your mod details, add player sprites, NPC art or lifeform art, then click <b>Build Mod</b> to download a ready-to-use <code>.zip</code>. Drop the zip into the game's <code>mods/</code> folder.</p>
 
 <fieldset>
   <legend>Mod Metadata</legend>
@@ -95,15 +96,22 @@
   <label>Author</label>
   <input id="m-author" type="text" value="Your Name">
   <label>Description</label>
-  <textarea id="m-desc">New player images</textarea>
+  <textarea id="m-desc">Custom artwork</textarea>
 </fieldset>
 
 <fieldset>
-  <legend>Player Sprites</legend>
-  <p class="hint">Only the regular idle portrait is required. The game fills missing poses automatically.</p>
-  <p class="hint">Images are centered with transparent padding and saved as WebP (PNG fallback). Idle portraits are 1536 × 1536. All other images are 1024 × 1024. Animated files use a single frame.</p>
+  <legend>Artwork</legend>
+  <p class="hint">Players need an idle portrait. For NPCs and lifeforms, choose only the images you want to replace.</p>
+  <p class="hint">Images are centered with transparent padding and saved as WebP (PNG fallback). Portraits and player idle images are 1536 × 1536. All other images are 1024 × 1024. Animated files use a single frame.</p>
+  <datalist id="npc-names"></datalist>
+  <datalist id="lifeform-names"></datalist>
+  <div class="fields" id="add-controls">
+    <button id="add-sprite" type="button" class="secondary">+ Player sprite</button>
+    <button id="add-npc" type="button" class="secondary">+ NPC art</button>
+    <button id="add-lifeform" type="button" class="secondary">+ Lifeform art</button>
+  </div>
+  <p class="hint">Choose a name from the list or enter an exact name from another mod. That mod must load first.</p>
   <div id="sprite-list"></div>
-  <button id="add-sprite" type="button" class="secondary" style="margin-top: 8px;">+ Add Sprite</button>
 </fieldset>
 
 <div class="actions">
@@ -125,6 +133,269 @@ const DUAL = {
   dualCultivationPain: 'Giving pain',
 };
 
+// Built-in targets are suggestions. Mods can register additional names.
+const CHARACTERS = {
+  "?????????": [],
+  "Aei Ma": [],
+  "Announcer": [],
+  "Astronomer Jia": [],
+  "Bai Shuren": [],
+  "Baotu Ma": [],
+  "Beishi Ji": [
+    "beishiJiCompanionFlag == 1"
+  ],
+  "Carpenter Tou Mujiang": [],
+  "Chenmai Attendant": [],
+  "Chibi Haolang": [],
+  "Contest Host": [],
+  "Corrupted Elder Tidao Feng": [],
+  "Court Official": [],
+  "Demonic Adept": [],
+  "Demonic Disciple": [],
+  "Diao Shu": [],
+  "Eccentric Long": [],
+  "Echo of Diao Gian": [],
+  "Echo of Dong Tiang": [],
+  "Echo of Lu Bu Lin": [],
+  "Echo of Ru Gong": [],
+  "Echo of Te Jinshu": [],
+  "Echo of Ying Meihua": [],
+  "Expedition Member 1": [],
+  "Expedition Member 10": [],
+  "Expedition Member 11": [],
+  "Expedition Member 12": [],
+  "Expedition Member 13": [],
+  "Expedition Member 14": [],
+  "Expedition Member 15": [],
+  "Expedition Member 16": [],
+  "Expedition Member 17": [],
+  "Expedition Member 18": [],
+  "Expedition Member 19": [],
+  "Expedition Member 2": [],
+  "Expedition Member 20": [],
+  "Expedition Member 21": [],
+  "Expedition Member 22": [],
+  "Expedition Member 23": [],
+  "Expedition Member 24": [],
+  "Expedition Member 25": [],
+  "Expedition Member 26": [],
+  "Expedition Member 27": [],
+  "Expedition Member 28": [],
+  "Expedition Member 29": [],
+  "Expedition Member 3": [],
+  "Expedition Member 30": [],
+  "Expedition Member 31": [],
+  "Expedition Member 32": [],
+  "Expedition Member 33": [],
+  "Expedition Member 34": [],
+  "Expedition Member 35": [],
+  "Expedition Member 36": [],
+  "Expedition Member 4": [],
+  "Expedition Member 5": [],
+  "Expedition Member 6": [],
+  "Expedition Member 7": [],
+  "Expedition Member 8": [],
+  "Expedition Member 9": [],
+  "Fai Xian": [],
+  "Fei Na Li": [],
+  "Female Alchemist": [],
+  "Female Cultivator": [],
+  "Female Gian Enforcer": [],
+  "Female Jinshu Enforcer": [],
+  "Festival Baker": [],
+  "Festival Elder": [],
+  "Festival Heavenly Sword Recruiter": [],
+  "Festival Jade Serpent Recruiter": [],
+  "Festival Loremaster": [],
+  "Festival Nine Mountain Recruiter": [],
+  "Festival Trainer": [],
+  "Festival Travelling Vendor": [],
+  "First Disciple": [],
+  "First Elder": [],
+  "Flame Keeper": [],
+  "Forewoman Kuang": [],
+  "Forge Spirit": [],
+  "Forgelord": [],
+  "Formation Master": [],
+  "Gatekeeper": [],
+  "Gu Wanshu": [],
+  "Gu Yan": [],
+  "Han Weiguang": [],
+  "He Xiaobo": [],
+  "Hua Tong": [],
+  "Insane Demonic Cultivator": [],
+  "Jade Serpent Inner Disciple": [],
+  "Jade Serpent Outer Disciple": [],
+  "Jian Su": [],
+  "Jiaohua Lin": [
+    "jiaohuaLinChoker || (relPath_Jiaohua_Lin_dom && Jiaohua_Lin_relationshipIndex >= 1)"
+  ],
+  "Kon Leng": [],
+  "Kuang Miner": [],
+  "Lan Pei": [],
+  "Lei Xinyue": [],
+  "Len Yueying": [],
+  "Lingxi Gian": [],
+  "Little Girl": [],
+  "Liu": [],
+  "Loremaster": [],
+  "Lu Gian": [],
+  "Luo Zhelan": [],
+  "Lü Yinhe": [],
+  "Madam Lou": [],
+  "Madam": [],
+  "Male Alchemist": [],
+  "Male Atruh Enforcer": [],
+  "Male Gian Enforcer": [],
+  "Man": [],
+  "Mao Mao": [],
+  "Mei Chenmai": [],
+  "Mei Mei": [],
+  "Mo Haolang": [],
+  "Mountain Guardian": [],
+  "Needle Fairy": [
+    "needleFairyDisappearedFlag"
+  ],
+  "Old Man": [],
+  "Pai Leng": [],
+  "Pavilion Host": [],
+  "Peng Fu": [],
+  "Pi Lip": [],
+  "Qiao Mingshu": [],
+  "Qiao Suyin": [],
+  "Ren Chao": [],
+  "Ru Gong": [],
+  "Scholar Lingzhi": [],
+  "Secretary": [],
+  "Shen Henda Guard": [],
+  "Shen Ruoyun": [],
+  "Shi Shu": [],
+  "Shiao Gian": [],
+  "Shixiang Lin": [],
+  "Sketchy Noble Thug": [],
+  "Sketchy Thug": [],
+  "Star Raider 1": [],
+  "Star Raider 10": [],
+  "Star Raider 11": [],
+  "Star Raider 12": [],
+  "Star Raider 2": [],
+  "Star Raider 3": [],
+  "Star Raider 4": [],
+  "Star Raider 5": [],
+  "Star Raider 6": [],
+  "Star Raider 7": [],
+  "Star Raider 8": [],
+  "Star Raider 9": [],
+  "Su Lianhua": [],
+  "Suspicious Man": [],
+  "Tan Bingyu": [],
+  "The Cinderbond": [],
+  "The Maker": [],
+  "Thug": [],
+  "Tidao Feng": [
+    "tidaoFengBadPath == 1"
+  ],
+  "Vault Curator": [],
+  "Wandering Trader Hufu Shan": [],
+  "Wei Gian": [],
+  "Wei Luan": [],
+  "Woman": [],
+  "Woman2": [],
+  "Woman7": [],
+  "Woman8": [],
+  "Wu Cuihua": [],
+  "Xie Gian": [],
+  "Yan Mu": [],
+  "Ying Meihua": [],
+  "Young First Disciple": [],
+  "Young Forgelord": [],
+  "Young Needle Fairy": [],
+  "Yufu Chen": [],
+  "Yun Haotian": [],
+  "Zhiwu": [],
+  "Zi Liang": [],
+  "Zihan Jinshu": [],
+  "Zuang Fu": [],
+  "azureDragonSectCultivatorMV": [],
+  "celadonFlameCharacter": [],
+  "demonicCultivatorIIEarly": [],
+  "demonicCultivatorIIEarly1": [],
+  "demonicCultivatorIIEarly2": [],
+  "demonicCultivatorIIIMid": [],
+  "demonicCultivatorIIIMid1": [],
+  "demonicCultivatorIIIMid2": [],
+  "demonicCultivatorIILate": [],
+  "demonicCultivatorIILate1": [],
+  "demonicCultivatorIILate2": [],
+  "dharmaProtector": [],
+  "elderHao": [],
+  "freeCultivatorI": [],
+  "freeCultivatorII": [],
+  "freeCultivatorIII": [],
+  "freeCultivatorRogueFemale": [],
+  "freeCultivatorRogueFemale2": [],
+  "freeCultivatorRogueFemale3": [],
+  "freeCultivatorRogueMale": [],
+  "freeCultivatorRogueMale2": [],
+  "freeCultivatorRogueMale3": [],
+  "freeCultivatorRogueMale4": [],
+  "fruitVendorIIIblood": [],
+  "fruitVendorIIIblossom": [],
+  "fruitVendorIIIcelestial": [],
+  "fruitVendorIIIcloud": [],
+  "fruitVendorIIIfist": [],
+  "fruitVendorIIIweapon": [],
+  "fruitVendorIIblood": [],
+  "fruitVendorIIblossom": [],
+  "fruitVendorIIcelestial": [],
+  "fruitVendorIIcloud": [],
+  "fruitVendorIIfist": [],
+  "fruitVendorIIweapon": [],
+  "fruitVendorsVblood": [],
+  "fruitVendorsVblossom": [],
+  "fruitVendorsVcelestial": [],
+  "fruitVendorsVcloud": [],
+  "fruitVendorsVfist": [],
+  "fruitVendorsVweapon": [],
+  "genericFemaleCultivator2": [],
+  "genericGuard": [],
+  "genericHeavenlySwordWoman": [],
+  "genericJinshuAgent": [],
+  "genericLinElder": [],
+  "genericLinNoble": [],
+  "genericMaleCultivator": [],
+  "genericMaleCultivator2": [],
+  "genericMaleCultivator3": [],
+  "genericMan": [],
+  "genericOldMan2": [],
+  "genericOldMan5": [],
+  "gianGuard": [],
+  "heavenlySwordSectCultivatorFV": [],
+  "heavenlySwordSectCultivatorFV2": [],
+  "heavenlySwordSectCultivatorFV3": [],
+  "heavenlySwordSectCultivatorMV": [],
+  "heavenlySwordSectCultivatorMV2": [],
+  "heavenlySwordSectCultivatorMV3": [],
+  "heavenlySwordSectCultivatorMV4": [],
+  "mapVendor": [],
+  "shardTrader": [],
+  "soulDelveGirlLF": [],
+  "traderI": [],
+  "traderII": [],
+  "traderIII": [],
+  "traderIV": [],
+  "trinketVendorblood": [],
+  "trinketVendorblossom": [],
+  "trinketVendorcelestial": [],
+  "trinketVendorcloud": [],
+  "trinketVendorfist": [],
+  "trinketVendorweapon": [],
+  "yanPao": []
+};
+const FORMS = ["Bloodfa","Boomju","Chainzhen","Dreamhuan","Dremobane","Dunweav","Fateling","Forglin","Hexemo","Inkubi","Jinfinit","Jingwal","Jingwis","Kingxue","Knowei","Mengbast","Mengbrek","Mingduit","Miryan","Nurath","Peakling","Poshiel","Ruisha","Sagchao","Silfray","Specgui","Spinsi","Splitgui","Starwen","Steadcheng","Stormchal","Tidling","Weavyan","Xidrai","Xuecrim","Zhaobode","Zhenarchi","Zhenecho","Zhenward"];
+const WORLD = ["Bloodfa","Boomju","Chainzhen","Dremobane","Dunweav","Forglin","Hexemo","Jinfinit","Jingwal","Kingxue","Knowei","Mengbrek","Miryan","Nurath","Peakling","Poshiel","Ruisha","Sagchao","Silfray","Splitgui","Starwen","Steadcheng","Stormchal","Tidling","Xidrai","Zhenecho","Zhenward"];
+const SPEECH = ["afraid","angry","blushing","bowing","examining","flushed","hushing","laughing","offering","pointing","sad","sensuous","serious","shouting","shrugging","smiling","smug","startled","stern","thoughtful","weary","worried"];
+
 const listEl = document.getElementById('sprite-list');
 let nextSpriteUid = 1;
 
@@ -139,14 +410,14 @@ function imageRows(slots, framing = false) {
         <summary>Adjust framing</summary>
         <div class="fields">
           <label>Scale<input type="number" step="any" min="0" placeholder="1" data-scale></label>
-          <label>X (px)<input type="number" step="any" placeholder="0" data-x></label>
-          <label>Y (px)<input type="number" step="any" placeholder="0" data-y></label>
+          ${framing === 'scale' ? '' : `<label>X (px)<input type="number" step="any" placeholder="0" data-x></label>
+          <label>Y (px)<input type="number" step="any" placeholder="0" data-y></label>`}
         </div>
       </details>` : ''}
     </div>`).join('');
 }
 
-function addOverride(container) {
+function addOverride(container, npc = false) {
   const item = document.createElement('fieldset');
   item.innerHTML = `
     <legend>Dual cultivation override</legend>
@@ -155,7 +426,7 @@ function addOverride(container) {
       <label>Condition<input type="text" data-condition placeholder="Always"></label>
       <label>Last used technique ID<input type="text" data-technique placeholder="Any"></label>
     </div>
-    ${imageRows({ image: 'Idle', satisfaction: 'Giving satisfaction', pain: 'Giving pain' })}
+    ${imageRows({ image: 'Idle', satisfaction: npc ? 'Receiving satisfaction' : 'Giving satisfaction', pain: npc ? 'Receiving pain' : 'Giving pain' })}
   `;
   item.querySelector('[data-remove]').onclick = () => item.remove();
   container.append(item);
@@ -193,6 +464,151 @@ function createPack(variant = false) {
   return pack;
 }
 
+const combatSlots = Object.fromEntries(Object.entries(POSES).filter(([key]) => key !== 'idle'));
+const speechSlots = Object.fromEntries(SPEECH.map(key => [key, key[0].toUpperCase() + key.slice(1)]));
+
+function artFields(npc, base = false) {
+  return `
+    ${imageRows({ image: 'Full body', portrait: 'Portrait' })}
+    ${npc && base ? `<label>Image scale<input type="number" step="any" min="0" data-root-scale placeholder="Keep current"></label>
+      ${imageRows({ combatIdleImage: 'Combat idle' })}` : ''}
+    <details><summary>Combat poses</summary>
+      <div data-combat>${imageRows(combatSlots, npc ? 'scale' : true)}</div>
+    </details>
+    ${npc ? `<details><summary>Speech poses</summary><div data-speech>${imageRows(speechSlots)}</div></details>` : ''}`;
+}
+
+function addArtCard(kind) {
+  const npc = kind === 'npc';
+  const uid = nextSpriteUid++;
+  const card = document.createElement('div');
+  card.className = 'sprite-card';
+  card.dataset.spriteUid = uid;
+  card.dataset.kind = kind;
+  card.innerHTML = `
+    <div class="card-head">
+      <div class="card-title">${npc ? 'NPC' : 'Lifeform'} #${uid}</div>
+      <button type="button" class="danger" data-remove>Remove</button>
+    </div>
+    <label>${npc ? 'Character name' : 'Species'}<input type="text" list="${kind}-names" data-field="id" placeholder="Select or type an exact name"></label>
+    <div data-base>${artFields(npc, true)}</div>
+    ${npc ? `
+      <details><summary>Conditional costumes</summary>
+        <p class="hint">The last matching costume wins. Use an existing condition to edit that costume or enter a new one to inherit the base art.</p>
+        <div data-variants></div>
+        <button type="button" class="secondary" data-add-variant>+ Add costume</button>
+      </details>
+      <details><summary>Dual cultivation</summary>
+        <p class="hint">The last matching override wins. Leave both filters blank for a default. Add more specific overrides after it.</p>
+        <div data-overrides></div>
+        <button type="button" class="secondary" data-add-override>+ Add override</button>
+      </details>` : `
+      <div data-world>${['male', 'female'].map(sex => `
+        <details><summary>World Shaping · ${sex}</summary><div data-sex="${sex}">${artFields(false)}</div></details>`).join('')}
+      </div>
+      <p class="hint" data-no-world hidden>This species has no human forms in World Shaping.</p>`}
+  `;
+  card.querySelector('[data-remove]').onclick = () => card.remove();
+  const name = card.querySelector('[data-field=id]');
+  if (npc) {
+    const conditions = document.createElement('datalist');
+    conditions.id = 'conditions-' + uid;
+    card.append(conditions);
+    name.oninput = () => {
+      const key = name.value.trim();
+      conditions.replaceChildren();
+      if (Object.hasOwn(CHARACTERS, key)) {
+        for (const condition of CHARACTERS[key]) conditions.append(new Option(condition, condition));
+      }
+    };
+    card.querySelector('[data-add-override]').onclick = () => addOverride(card.querySelector('[data-overrides]'), true);
+    card.querySelector('[data-add-variant]').onclick = () => {
+      const item = document.createElement('fieldset');
+      item.innerHTML = `<legend>Costume</legend>
+        <button type="button" class="danger" data-remove>Remove costume</button>
+        <label>Condition<input type="text" data-condition list="${conditions.id}" placeholder="Select or enter a flag expression"></label>
+        ${artFields(true)}`;
+      item.querySelector('[data-remove]').onclick = () => item.remove();
+      card.querySelector('[data-variants]').append(item);
+    };
+  } else {
+    name.oninput = () => {
+      const key = name.value.trim();
+      const unavailable = FORMS.includes(key) && !WORLD.includes(key);
+      const world = card.querySelector('[data-world]');
+      world.hidden = unavailable && !Array.from(world.querySelectorAll('[data-image]')).some(input => input.files.length);
+      card.querySelector('[data-no-world]').hidden = !unavailable;
+    };
+  }
+  listEl.append(card);
+  card.querySelector('[data-field=id]').focus();
+}
+
+function readArt(section, path, jobs, npc) {
+  const art = {};
+  const rootScale = section.querySelector('[data-root-scale]');
+  if (rootScale && (!rootScale.validity.valid || rootScale.valueAsNumber <= 0)) {
+    throw new Error(path + ': enter a positive image scale.');
+  }
+  if (rootScale?.value) art.imageScale = rootScale.valueAsNumber;
+  for (const input of section.querySelectorAll('[data-image]')) {
+    const key = input.dataset.image;
+    const file = input.files[0];
+    if (input.closest('[data-combat]')) {
+      const row = input.closest('.sprite-row');
+      const [scale, x, y] = ['scale', 'x', 'y'].map(field => row.querySelector('[data-' + field + ']'));
+      if ([scale, x, y].some(field => field && !field.validity.valid) || scale.valueAsNumber <= 0) {
+        throw new Error(path + ' / ' + key + ': enter a positive scale and numeric offsets.');
+      }
+      if (!file) {
+        if (scale.value || x?.value || y?.value) throw new Error(path + ': select a ' + key + ' image to adjust framing.');
+        continue;
+      }
+      const pose = {};
+      if (npc || scale.value) pose.scale = scale.valueAsNumber || 1;
+      if (x?.value || y?.value) pose.imageOffset = { x: Number(x.value), y: Number(y.value) };
+      art[key + 'Image'] = pose;
+      jobs.push({ target: pose, key: 'image', file, path: path + '/' + key });
+    } else if (file) {
+      const target = input.closest('[data-speech]') ? (art.poses ??= {}) : art;
+      jobs.push({ target, key, file, path, size: key === 'portrait' ? 1536 : 1024 });
+    }
+  }
+  return art;
+}
+
+function readArtCard(card, path, jobs) {
+  const npc = card.dataset.kind === 'npc';
+  const start = jobs.length;
+  const art = readArt(card.querySelector('[data-base]'), path, jobs, npc);
+  if (npc) {
+    for (const [i, item] of Array.from(card.querySelector('[data-variants]').children).entries()) {
+      const condition = item.querySelector('[data-condition]').value.trim();
+      if (!condition) throw new Error(path + ': enter a costume condition.');
+      const before = jobs.length;
+      const costume = readArt(item, path + '/costume-' + i, jobs, true);
+      if (before === jobs.length) throw new Error(path + ': select costume art.');
+      costume.condition = condition;
+      (art.imageOverride ??= []).push(costume);
+    }
+    const overrides = readOverrides(card, path, jobs, true);
+    if (overrides.length) art.dualCultivationImageOverrides = overrides;
+  } else {
+    const species = card.querySelector('[data-field=id]').value.trim();
+    for (const section of card.querySelectorAll('[data-sex]')) {
+      const before = jobs.length;
+      const sex = section.dataset.sex;
+      const world = readArt(section, path + '/' + sex, jobs, false);
+      if (before !== jobs.length) {
+        if (FORMS.includes(species) && !WORLD.includes(species)) throw new Error(path + ': selected species has no World Shaping art. Clear the human images or change species.');
+        (art.worldImages ??= {})[sex] = world;
+      }
+    }
+  }
+  if (start === jobs.length && !art.imageScale) throw new Error(path + ': select art to override.');
+  return art;
+}
+
 function addSprite() {
   const uid = nextSpriteUid++;
   const card = document.createElement('div');
@@ -200,7 +616,7 @@ function addSprite() {
   card.dataset.spriteUid = uid;
   card.innerHTML = `
     <div class="card-head">
-      <div class="card-title">Sprite #${uid}</div>
+      <div class="card-title">Player sprite #${uid}</div>
       <button type="button" class="danger" data-remove>Remove</button>
     </div>
     <div class="fields">
@@ -217,7 +633,7 @@ function addSprite() {
       <button type="button" class="secondary" data-add-variant>+ Add variant</button>
     </details>
   `;
-  if (uid === 1) {
+  if (!listEl.querySelector('[data-base] .pack')) {
     card.querySelector('[data-field=id]').value = 'my-image-mod';
     card.querySelector('[data-field=name]').value = 'Custom Cultivator';
   }
@@ -225,12 +641,14 @@ function addSprite() {
   card.querySelector('[data-add-variant]').onclick = () => card.querySelector('[data-variants]').append(createPack(true));
   card.querySelector('[data-remove]').onclick = () => card.remove();
   listEl.append(card);
+  card.querySelector('[data-field=id]').focus();
 }
 
 listEl.addEventListener('click', ({ target }) => {
   if (!target.matches('[data-clear]')) return;
   const input = target.closest('.sprite-row').querySelector('[data-image]');
   input.value = '';
+  for (const field of input.closest('.sprite-row').querySelectorAll('input[type=number]')) field.value = '';
   input.dispatchEvent(new Event('change', { bubbles: true }));
 });
 
@@ -272,6 +690,27 @@ async function convertImage(file, size) {
 
 // Snapshot files before any asynchronous work. Paths use indices so user-provided
 // IDs and original filenames cannot collide or introduce path components.
+function readOverrides(pack, path, jobs, npc = false) {
+  const overrides = [];
+  for (const item of pack.querySelector('[data-overrides]').children) {
+    const before = jobs.length;
+    const override = {};
+    const filter = item.querySelector('[data-condition]').value.trim();
+    const technique = item.querySelector('[data-technique]').value.trim();
+    if (filter) override.condition = filter;
+    if (technique) override.lastUsedTechnique = technique;
+    for (const input of item.querySelectorAll('[data-image]')) {
+      const key = input.dataset.image;
+      if (!input.files.length) continue;
+      const target = key === 'image' ? override : (override[npc ? 'receivingImages' : 'givingImages'] ??= {});
+      jobs.push({ target, key, file: input.files[0], path: `${path}/override-${overrides.length + 1}` });
+    }
+    if (npc && before === jobs.length) throw new Error(path + ': select dual cultivation art.');
+    overrides.push(override);
+  }
+  return overrides;
+}
+
 function readPack(pack, path, jobs) {
   const image = {};
   const title = pack.querySelector('[data-title]').value.trim();
@@ -281,21 +720,7 @@ function readPack(pack, path, jobs) {
   if (condition) image.condition = condition;
   if (flip) image.flipX = flip === 'true';
 
-  const overrides = [];
-  for (const item of pack.querySelector('[data-overrides]').children) {
-    const override = {};
-    const filter = item.querySelector('[data-condition]').value.trim();
-    const technique = item.querySelector('[data-technique]').value.trim();
-    if (filter) override.condition = filter;
-    if (technique) override.lastUsedTechnique = technique;
-    for (const input of item.querySelectorAll('[data-image]')) {
-      const key = input.dataset.image;
-      if (!input.files.length) continue;
-      const target = key === 'image' ? override : (override.givingImages ??= {});
-      jobs.push({ target, key, file: input.files[0], path: `${path}/override-${overrides.length + 1}` });
-    }
-    overrides.push(override);
-  }
+  const overrides = readOverrides(pack, path, jobs);
   if (overrides.length) image.dualCultivationImageOverrides = overrides;
 
   for (const input of pack.querySelectorAll('[data-image]')) {
@@ -322,7 +747,7 @@ function setStatus(msg, cls = '') {
   el.className = 'status ' + cls;
 }
 
-function buildModJs(meta, spriteObjects) {
+function buildModJs(meta, spriteObjects, artwork) {
   const metadata = {
     name: meta.name,
     version: meta.version,
@@ -336,7 +761,49 @@ function buildModJs(meta, spriteObjects) {
 }(typeof self !== 'undefined' ? self : this, function () {
   var MOD_METADATA = ${JSON.stringify(metadata, null, 2)};
   var SPRITES = ${JSON.stringify(spriteObjects, null, 2)};
+  var ART = ${JSON.stringify(artwork, null, 2)};
+  var COMBAT = ${JSON.stringify(Object.keys(combatSlots).map(key => key + 'Image'))};
   if (typeof window !== 'undefined' && window.modAPI && window.modAPI.actions) {
+    var api = window.modAPI;
+    for (const { kind, id, art } of ART) {
+      if (kind === 'lifeform') {
+        api.actions.overrideLifeformVisuals(id, art);
+        continue;
+      }
+      if (!Object.hasOwn(api.gameData.characters, id)) throw new Error('Unknown NPC: ' + id);
+      const character = api.gameData.characters[id];
+      const { poses, imageOverride, dualCultivationImageOverrides, ...base } = art;
+      const updated = { ...character, ...base };
+      if (poses) updated.poses = { ...character.poses, ...poses };
+      if (imageOverride) {
+        const costumes = [...(character.imageOverride || [])];
+        for (const patch of imageOverride) {
+          const index = costumes.findLastIndex(item => item.condition === patch.condition);
+          let original = costumes[index];
+          if (!original) {
+            original = { image: updated.image, portrait: updated.portrait, poses: updated.poses };
+            for (const key of COMBAT) original[key] = updated[key];
+          }
+          const costume = { ...original, ...patch };
+          if (patch.poses) costume.poses = { ...original.poses, ...patch.poses };
+          if (index < 0) costumes.push(costume);
+          else costumes[index] = costume;
+        }
+        updated.imageOverride = costumes;
+      }
+      if (dualCultivationImageOverrides) {
+        const overrides = [...(character.dualCultivationImageOverrides || [])];
+        for (const patch of dualCultivationImageOverrides) {
+          const original = overrides.findLast(item => item.condition === patch.condition &&
+            item.lastUsedTechnique === patch.lastUsedTechnique);
+          const entry = { ...original, ...patch };
+          if (patch.receivingImages) entry.receivingImages = { ...original?.receivingImages, ...patch.receivingImages };
+          overrides.push(entry);
+        }
+        updated.dualCultivationImageOverrides = overrides;
+      }
+      api.actions.addCharacter(updated);
+    }
     for (var i = 0; i < SPRITES.length; i++) {
       window.modAPI.actions.addPlayerSprite(SPRITES[i]);
     }
@@ -349,6 +816,12 @@ function buildModJs(meta, spriteObjects) {
   };
 }));
 `;
+}
+
+for (const [kind, names] of [['npc', Object.keys(CHARACTERS)], ['lifeform', FORMS]]) {
+  const list = document.getElementById(kind + '-names');
+  for (const name of names) list.append(new Option(name, name));
+  document.getElementById('add-' + kind).onclick = () => addArtCard(kind);
 }
 
 document.getElementById('add-sprite').addEventListener('click', () => addSprite());
@@ -365,19 +838,28 @@ buildButton.addEventListener('click', async () => {
       description: document.getElementById('m-desc').value.trim(),
     };
     if (!meta.name) return setStatus('Mod name is required.', 'err');
-    if (!listEl.children.length) return setStatus('Add at least one sprite.', 'err');
+    if (!listEl.children.length) return setStatus('Add at least one player, NPC or lifeform.', 'err');
 
     const jobs = [];
     const spriteObjects = [];
+    const artwork = [];
     const seenIds = new Set();
     for (const card of listEl.children) {
       const uid = card.dataset.spriteUid;
       const id = card.querySelector('[data-field=id]').value.trim();
+      const kind = card.dataset.kind || 'player';
+      if (!id) throw new Error(`${kind} #${uid}: enter a name or ID.`);
+      const identity = kind + ':' + id;
+      if (seenIds.has(identity)) throw new Error(`Duplicate ${kind} "${id}".`);
+      seenIds.add(identity);
+      if (kind !== 'player') {
+        const art = readArtCard(card, `assets/${kind}-${uid}`, jobs);
+        artwork.push({ kind, id, art });
+        continue;
+      }
       const name = card.querySelector('[data-field=name]').value.trim();
       const gender = card.querySelector('[data-field=gender]').value;
       if (!id || !name) throw new Error(`Sprite #${uid}: ID and display name are required.`);
-      if (seenIds.has(id)) throw new Error(`Sprite #${uid}: duplicate ID "${id}".`);
-      seenIds.add(id);
       const base = card.querySelector('[data-base] .pack');
       if (!base.querySelector('[data-image=idle]').files.length) {
         throw new Error(`Sprite #${uid}: select an idle portrait.`);
@@ -398,7 +880,7 @@ buildButton.addEventListener('click', async () => {
       const { file, key, target, path } = job;
       setStatus(`Converting ${i + 1} of ${jobs.length} · ${file.name}`);
       try {
-        const blob = await convertImage(file, key === 'idle' ? 1536 : 1024);
+        const blob = await convertImage(file, job.size ?? (key === 'idle' ? 1536 : 1024));
         const asset = `${path}/${key}.${blob.type === 'image/webp' ? 'webp' : 'png'}`;
         zip.file(asset, await blob.arrayBuffer(), { compression: 'STORE' });
         target[key] = 'mod://' + asset;
@@ -407,7 +889,7 @@ buildButton.addEventListener('click', async () => {
       }
     }
     setStatus('Packaging images…');
-    const modJs = buildModJs(meta, spriteObjects);
+    const modJs = buildModJs(meta, spriteObjects, artwork);
     zip.file('mod.js', modJs);
     zip.file('package.json', JSON.stringify({
       name: meta.name,
@@ -426,7 +908,7 @@ buildButton.addEventListener('click', async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(`Built ${a.download} (${spriteObjects.length} sprite${spriteObjects.length>1?'s':''}, ${jobs.length} image${jobs.length>1?'s':''})`, 'ok');
+    setStatus(`Built ${a.download} (${listEl.children.length} target${listEl.children.length>1?'s':''}, ${jobs.length} image${jobs.length>1?'s':''})`, 'ok');
   } catch (err) {
     setStatus('Build failed: ' + err.message, 'err');
   } finally {
@@ -435,7 +917,6 @@ buildButton.addEventListener('click', async () => {
   }
 });
 
-addSprite();
 </script>
 </body>
 </html>
