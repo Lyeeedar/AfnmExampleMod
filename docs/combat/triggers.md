@@ -142,8 +142,8 @@ These triggers relate to spending and consuming resources during combat.
 
 These triggers relate to taking or dealing damage and healing.
 
-### `damageHpOrBarrier-fist`
-- **When it triggers:** Once per Fist hit that damages health, a barrier, or both. The `damage` variable combines both amounts.
+### `damageHpOrBarrier-<school>`
+- **When it triggers:** Once for each school on a hit that damages health, a barrier, or both. The `damage` variable combines both amounts. Replace `<school>` with the school key. For example, a Weapon and Fist hit fires both `damageHpOrBarrier-weapon` and `damageHpOrBarrier-fist`, each with the full combined amount.
 - **Usage:** Set `trigger: 'damageHpOrBarrier-fist'` in a [buff's `triggeredBuffEffects`](buffs.md) to build stacks even against shielded opponents. A hit that removes 30 barrier and deals 20 health damage triggers once with `damage` equal to 50.
 
 ### `takeDamage`
