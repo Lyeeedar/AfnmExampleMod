@@ -18,6 +18,7 @@ interface SpeechStep {
   kind: 'speech';
   condition?: string;
   character: string;
+  pose?: SpeechPose;
   hideRealm?: boolean;
   text: string;
 }
@@ -32,6 +33,8 @@ interface SpeechStep {
 **`text`** - The dialogue content. Supports HTML formatting and templates like `{forename}`, `{surname}`, `{fullname}`, and gender-specific text using `{male option|female option}`.
 
 **`condition`** _(optional)_ - Flag expression that must evaluate to true for the speech to occur.
+
+**`pose`** _(optional)_ - Set `pose: 'smiling'` to show the active speaker's smiling expression for this line. Use a matching [dialogue pose](../../characters/character-structure.md#dialogue-poses) on the character or active outfit. If you omit `pose` or the artwork is missing, the speaker uses the active outfit's `image`.
 
 **`hideRealm`** _(optional)_ - Set to `true` for dialogue set earlier in a character's life, when their current cultivation realm would misrepresent the scene. It hides the automatically added realm tier beside the speaker's name and the realm details in the speaker-name tooltip. The event history also omits the portrait's character tooltip for that line. Omit it or set it to `false` for ordinary dialogue with current realm information. This is a per-step display option. It does not change the character's realm, combat strength, or portrait, and it does not remove realm text written into a name or dialogue string.
 

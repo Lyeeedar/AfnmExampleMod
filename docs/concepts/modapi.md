@@ -95,6 +95,20 @@ Code using `api.actions.startEvent`, `startCombat`, `setModData`, or `removeModD
 
 Add new content through `window.modAPI.actions`:
 
+### Replace Lifeform Artwork
+
+During mod loading, call `window.modAPI.actions.overrideLifeformVisuals` with an exact species key from `window.modAPI.gameData.lifeforms`. For example, to change Peakling's idle art while keeping its portrait and combat poses, import your image from your mod's assets:
+
+```typescript
+import idle from '../assets/peakling.png';
+
+window.modAPI.actions.overrideLifeformVisuals('Peakling', { image: idle });
+```
+
+Omitted fields keep their current artwork. Supply `portrait` separately or replace a combat pose with `supportImage`, `defensiveImage`, `utilityImage`, `aggressiveImage`, `offensiveImage`, or `hitImage`. Each pose replaces the whole entry, so include any scale and offset you want to keep.
+
+For human forms, put the same fields under `worldImages.male` or `worldImages.female`. Check the species entry first. An unknown species or supplying `worldImages` for a species without human forms throws an error.
+
 ### World Aspects
 
 To offer a new main aspect in the Life Flourishing inner world, call `window.modAPI.actions.addWorldAspect` before the player enters it. Use a nonblank ID unique across major and minor aspects. Set `minor: true` for a slot-only aspect that requires a separate unlock.
