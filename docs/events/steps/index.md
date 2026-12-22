@@ -17,6 +17,7 @@ Comprehensive documentation for every type of event step available in AFNM. Each
 
 - **[Text Step](text)** - Display narrative text and descriptions
 - **[Speech Step](speech)** - Character dialogue and conversations
+- **Silent reaction** - Place a `pose` step before narration or a choice to change a visible character's [dialogue pose](../../characters/character-structure.md#dialogue-poses) without pausing. For example, `{ kind: 'pose', character: 'Pi Lip', pose: 'smiling' }` shows Pi Lip smiling through narration until the next speech or character reset. The step ignores characters who aren't on screen.
 - **[Choice Step](choice)** - Player decision points and branching
 
 ### State Management

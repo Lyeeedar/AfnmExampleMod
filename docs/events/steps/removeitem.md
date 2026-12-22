@@ -22,6 +22,7 @@ interface RemoveItemStep {
   kind: 'removeItem';
   condition?: string;
   item: ItemDesc;
+  fromStorage?: boolean;
   alternates?: ItemDesc[];
   amount: string;
 }
@@ -48,6 +49,8 @@ interface RemoveItemStep {
 - Evaluated when the step executes
 
 ### Optional Properties
+
+**`fromStorage`** - Set `fromStorage: true` for a hand-in from storage. The primary item and all alternates come from storage only. Omit it or set it to `false` to use carried items only.
 
 **`condition`** - Conditional execution
 
