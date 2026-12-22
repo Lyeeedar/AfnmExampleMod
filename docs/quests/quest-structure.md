@@ -27,7 +27,7 @@ interface Quest {
   abandonment?: { throughStep: number; flags: Record<string, number> };
   failureCondition?: string; // Optional failure trigger
   cost?: number; // Optional cost to accept quest
-  timeCostDays?: number; // Days consumed by completing the quest's current event
+  timeCostDays?: number; // Days shown for the quest event at the current location
 }
 ```
 
@@ -123,7 +123,7 @@ guild: 'ShadowMoonSect' // Must match guild identifier
 Optional upfront payment required to accept the quest. Used by crafting mission commissions:
 
 ```typescript
-cost: 500; // Player pays 500 sect favour to start quest
+cost: 500; // Deduct 500 from the player's money on acceptance
 ```
 
 ### Failure Conditions
@@ -168,7 +168,7 @@ Register the completed Quest with `window.modAPI.actions.addQuest`, and start it
 
 ### Time Cost
 
-The `timeCostDays` field indicates how many days are consumed when the quest's current event step resolves. This value is shown to the player so they know the time commitment before accepting:
+Set `timeCostDays` to show the duration on the quest event button when the player is at the event location. This field only displays the duration. For example, if a [Pass Time step](../events/steps/passtime.md) in the event advances the calendar by 13 days, use:
 
 ```typescript
 timeCostDays: 13;
