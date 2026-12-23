@@ -5,27 +5,26 @@ import type {
   Background,
   ConsumablePillItem,
 } from 'afnm-types';
-import { supportsProgression } from './api';
-export const game = window.modAPI;
-export function rules() {
-  if (!supportsProgression(game))
-    throw Error('Update the game to use character progression tools.');
-  return game.progression;
-}
+import { game, exportsForGame } from './api';
 export type StartingStats = PlayerEntity['physicalStats'];
 export const total = (values: StartingStats) =>
-  rules().stats.reduce((n, k) => n + values[k], 0);
+  exportsForGame().gameData.physicalStatistics.reduce(
+    (n, k) => n + values[k],
+    0,
+  );
 export function numbers(fn: (stat: PhysicalStatistic) => number) {
-  const result = { ...rules().initialStats };
-  for (const k of rules().stats) result[k] = fn(k);
+  const result = { ...exportsForGame().gameData.initialStartingStats };
+  for (const k of exportsForGame().gameData.physicalStatistics)
+    result[k] = fn(k);
   return result;
 }
 const key = (k: PhysicalStatistic) => 'respecStarting_' + k;
 export function remember(flags: Record<string, number>, base: StartingStats) {
-  for (const k of rules().stats) flags[key(k)] = base[k];
+  for (const k of exportsForGame().gameData.physicalStatistics)
+    flags[key(k)] = base[k];
 }
 export const used = (pill: ConsumablePillItem) =>
-  rules().pillUsageFlag(pill.name);
+  exportsForGame().utils.pillUsageFlag(pill.name);
 export const childhood = (p: PlayerEntity) =>
   game.gameData.backgrounds.child.find((b) => p.background.includes(b.name));
 function beforeBackground(p: PlayerEntity, child?: Background) {
@@ -42,8 +41,10 @@ function beforeBackground(p: PlayerEntity, child?: Background) {
 export function recordStart(p: PlayerEntity, flags: Record<string, number>) {
   const base = beforeBackground(p, childhood(p));
   if (
-    rules().remainingStatPoints(base) >= 0 &&
-    p.background.includes(rules().birthName(base))
+    exportsForGame().utils.remainingStatPoints(base) >= 0 &&
+    p.background.includes(
+      exportsForGame().utils.getStatBirthBackground(base).name,
+    )
   )
     remember(flags, base);
 }
@@ -51,19 +52,16 @@ export function recordStart(p: PlayerEntity, flags: Record<string, number>) {
 // Find a legal starting spread that accounts for the saved birth and earned points.
 // Prefer exact totals. Keep excess, unclassified rewards on their original stats.
 function infer(pool: StartingStats, birth: string, earned: number) {
-  const {
-    stats,
-    initialStats,
-    adjustStartingStat,
-    birthName,
-    remainingStatPoints,
-  } = rules();
+  const { physicalStatistics: stats, initialStartingStats: initialStats } =
+    exportsForGame().gameData;
+  const { adjustStartingStat, getStatBirthBackground, remainingStatPoints } =
+    exportsForGame().utils;
   const target = total(pool) - earned;
   let best: StartingStats | undefined;
   function visit(i: number, current: StartingStats): boolean {
     if (total(current) > target) return false;
     if (i === stats.length) {
-      if (birthName(current) !== birth) return false;
+      if (getStatBirthBackground(current).name !== birth) return false;
       if (
         !best ||
         total(current) > total(best) ||
@@ -94,11 +92,16 @@ export interface Allocation {
   pills?: ConsumablePillItem[];
 }
 export function allocations(state: RootState) {
-  const { stats, remainingStatPoints } = rules();
+  const { remainingStatPoints } = exportsForGame().utils;
   const p = state.player.player,
     flags = state.gameData.flags;
   // The game prepares slots in the current realm before the breakthrough is earned.
-  const { realms } = rules();
+  const {
+    realms,
+    realmProgress,
+    physicalStatistics: stats,
+    statBirthBackgrounds,
+  } = exportsForGame().gameData;
   const completed = realms.filter(
     (realm, i) =>
       i < realms.indexOf(p.realm) && !!state.breakthrough.previous[realm],
@@ -106,7 +109,8 @@ export function allocations(state: RootState) {
   const pool = beforeBackground(p, childhood(p));
   for (const realm of completed) {
     const reward = state.breakthrough.previous[realm];
-    for (const k of rules().stats) pool[k] -= reward?.physicalStats[k] ?? 0;
+    for (const k of exportsForGame().gameData.physicalStatistics)
+      pool[k] -= reward?.physicalStats[k] ?? 0;
   }
   const groups = new Map<string, ConsumablePillItem[]>();
   const rows: Allocation[] = [];
@@ -121,7 +125,8 @@ export function allocations(state: RootState) {
         label: item.name,
         count: n * item.physicalStatChoiceAmount,
       });
-    for (const k of rules().stats) pool[k] -= n * (item.physicalStats[k] ?? 0);
+    for (const k of exportsForGame().gameData.physicalStatistics)
+      pool[k] -= n * (item.physicalStats[k] ?? 0);
     if (item.consumptionGroup) {
       const group = groups.get(item.consumptionGroup) ?? [];
       group.push(item);
@@ -142,7 +147,14 @@ export function allocations(state: RootState) {
     const values = numbers((k) => flags[used(pills[stats.indexOf(k)])] ?? 0);
     if (total(values)) rows.push({ label, values, pills, source: 'pill' });
   }
-  const minors = rules().minorPoints(flags);
+  const minors = realms.reduce(
+    (sum, realm) =>
+      sum +
+      realmProgress
+        .slice(1)
+        .filter((tier) => flags[`breakthrough${realm}${tier}`] > 0).length,
+    0,
+  );
   if (minors)
     choices.unshift({
       source: 'minor',
@@ -150,7 +162,9 @@ export function allocations(state: RootState) {
       count: minors,
     });
   const earned = choices.reduce((n, c) => n + c.count, 0);
-  const birth = rules().birthNames.find((b) => p.background.includes(b));
+  const birth = statBirthBackgrounds.find((b) =>
+    p.background.includes(b.name),
+  )?.name;
   const recorded = numbers((k) => flags[key(k)]);
   const known = remainingStatPoints(recorded) >= 0;
   const base = known
@@ -159,7 +173,9 @@ export function allocations(state: RootState) {
       ? infer(pool, birth, earned)
       : undefined;
   const spare = numbers(
-    (k) => pool[k] - (base?.[k] ?? rules().initialStats[k]),
+    (k) =>
+      pool[k] -
+      (base?.[k] ?? exportsForGame().gameData.initialStartingStats[k]),
   );
   const available = total(spare);
   let estimatedSplit = false;

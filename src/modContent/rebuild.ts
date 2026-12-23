@@ -1,13 +1,18 @@
+import { game, exportsForGame } from './api';
+import {
+  eligible,
+  previewPillar,
+  resolveGrant,
+  exchangeItems,
+} from './preview';
 import type { RootState, ModReduxAPI, PhysicalStatistic } from 'afnm-types';
 import {
   allocationKey,
   allocations,
   childhood,
-  game,
   remember,
   total,
   used,
-  rules,
 } from './allocation';
 export function initial(state: RootState) {
   const allocation = allocations(state);
@@ -29,7 +34,9 @@ export const arts = () =>
   );
 export function rebuild(state: RootState, start: Draft, d: Draft) {
   const old = state.player.player;
-  const { stats, remainingStatPoints, adjustStats } = rules();
+  const { physicalStatistics: stats } = exportsForGame().gameData;
+  const { remainingStatPoints, adjustCharacterStats: adjustStats } =
+    exportsForGame().utils;
   let player = {
     ...old,
     background: [...old.background],
@@ -55,7 +62,7 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
       throw Error('Invalid starting stats');
     for (const k of stats) player.physicalStats[k] += d.base[k] - start.base[k];
     player.background[player.background.indexOf(start.birth)] =
-      rules().birthName(d.base);
+      exportsForGame().utils.getStatBirthBackground(d.base).name;
     remember(flags, d.base);
   }
   if (start.child && d.child && start.child !== d.child) {
@@ -110,7 +117,7 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
   let inventory = state.inventory;
   if (bt.pillarCreation && bt.pillarCreation !== start.bt.pillarCreation) {
     const pillar = bt.pillarCreation;
-    const preview = rules().previewPillar(state, pillar);
+    const preview = previewPillar(state, pillar);
     if (!preview) throw Error('Check pillar capacity and available shards.');
     inventory = preview.inventory;
     bt.pillarCreation = preview.pillar;
@@ -130,7 +137,7 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
       name,
       stacks: stacks ?? 1,
     });
-    const exchanged = rules().exchangeItems(
+    const exchanged = exchangeItems(
       inventory,
       start.treasure.items.map(describe),
       d.treasure.items.map(describe),
@@ -172,11 +179,11 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
       realm === 'pillarCreation'
         ? bt.pillarCreation !== start.bt.pillarCreation
         : chosen.name !== prior.name && realm !== 'qiCondensation';
-    if (def && check && !rules().eligible(def, before, bt))
+    if (def && check && !eligible(def, before, bt))
       errors.push('Requirements unmet for ' + def.name);
     const reward = def
       ? {
-          ...rules().resolve(def, before, bt),
+          ...resolveGrant(def, before, bt),
           breakthroughMonth: prior.breakthroughMonth,
         }
       : prior;
@@ -190,7 +197,11 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
       player.qiDroplets,
       game.utils.getMaxQiDroplets(player, bt),
     );
-  const maxHp = rules().maxHp(player, state.characters, bt);
+  const maxHp = exportsForGame().utils.getOutOfCombatMaxHp(
+    player,
+    state.characters,
+    bt,
+  );
   player.hp = old.injured ? Math.min(old.hp, maxHp) : maxHp;
   return { player, bt, inventory, flags, errors };
 }
