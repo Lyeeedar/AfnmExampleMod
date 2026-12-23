@@ -1,14 +1,14 @@
+import {
+  t,
+  setGlobalLanguage,
+  setGlobalTranslations,
+} from '../../Cultivation/src/util/translation';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { modHooksRegistry } from '../../Cultivation/src/mod/modHooks';
 import { enhancedReducer } from '../../Cultivation/src/store';
 import { setModData } from '../../Cultivation/src/store/slices/modSlice';
 import { rootReducer } from '../../Cultivation/src/store';
-import {
-  physicalStatistics,
-  physicalStatToName,
-} from '../../Cultivation/src/types/stat';
-import { realms, realmProgress } from '../../Cultivation/src/types/realm';
 import { statBirthBackgrounds } from '../../Cultivation/src/data/statBirthBackgrounds';
 import { worldAspects } from '../../Cultivation/src/data/life/worldAspects';
 import {
@@ -41,7 +41,7 @@ import { forgedStats } from '../../Cultivation/src/data/thresholdEffects/forgedS
 import { getLifeSpan } from '../../Cultivation/src/util/getLifespan';
 import { getMaxQiDroplets } from '../../Cultivation/src/util/getMaxQiDroplets';
 import { condensationArts } from '../../Cultivation/src/data/items/condensationArt/condensationArts';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -128,10 +128,6 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   let snapshot = state;
   const modAPI = {
     gameData: {
-      physicalStatistics,
-      physicalStatToName,
-      realms,
-      realmProgress,
       statBirthBackgrounds,
       majorWorldAspects: worldAspects,
       initialStartingStats,
@@ -142,6 +138,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
       forgedStats,
     },
     utils: {
+      t,
       getLifeSpan,
       getMaxQiDroplets,
       adjustStartingStat,
@@ -184,6 +181,37 @@ test('rebuilds using live game data and reverses cleanly', async () => {
     );
   assert.deepEqual(render(false), '');
   assert.ok(render(true).includes('Rebuild character'));
+  const directory = 'dist/respec-character/translations';
+  const languages = readdirSync(directory).filter((file) =>
+    /^[a-z]{2}(-[A-Z]{2})?\.json$/.test(file),
+  );
+  assert.ok(languages.length);
+  try {
+    for (const file of languages) {
+      const { entries } = JSON.parse(
+        readFileSync(directory + '/' + file, 'utf8'),
+      );
+      const translations = Object.assign({}, ...Object.values(entries));
+      setGlobalLanguage(file.slice(0, -5));
+      setGlobalTranslations(translations);
+      const markup = render(true);
+      for (const key of [
+        'Rebuild character:respec',
+        'Background:respec',
+        'Pills:respec',
+      ]) {
+        assert.ok(
+          translations[key] &&
+            markup.includes(renderToStaticMarkup(translations[key])),
+          file + ' ' + key,
+        );
+      }
+      assert.doesNotMatch(markup, /{count}|{stat}/);
+    }
+  } finally {
+    setGlobalTranslations({});
+    setGlobalLanguage('en');
+  }
   const { initial, rebuild, apply } =
     await import('../src/modContent/rebuild.ts');
   const { exchangeItems, previewPillar } =
