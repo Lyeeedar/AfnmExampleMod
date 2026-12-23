@@ -269,6 +269,8 @@ amount: {
 
 **When to use**: Percentage calculations, conditional logic, multi-variable formulas.
 
+In a combat technique's damage amount, use `stanceLength` in `eqn` to scale damage with the user's realm. It counts available technique slots, even if some are empty. For example, `{ value: 0.1, stat: 'power', eqn: 'stanceLength' }` gives base damage equal to 40% of Power at four slots.
+
 ```typescript
 // Toxicity percentage bonus
 {

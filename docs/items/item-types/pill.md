@@ -8,7 +8,7 @@ nav_order: 9
 
 # Pill Items
 
-Consumables providing temporary enhancements, limited by toxicity to prevent overuse.
+Many pills provide temporary enhancements and use toxicity to limit repeated use. Stat redistribution pills cost lifespan instead.
 
 ## Base Interface
 
@@ -18,7 +18,7 @@ interface BasePillItem extends ItemBase {
   pillKind: PillKind;
 }
 
-type PillKind = 'combat' | 'crafting' | 'advancement' | 'consumable' | 'appearance_change';
+type PillKind = 'combat' | 'crafting' | 'advancement' | 'consumable' | 'appearance_change' | 'stat_redistribution';
 ```
 
 ## Pill Types
@@ -95,6 +95,17 @@ interface AppearanceChangePillItem extends BasePillItem {
 ```
 
 Appearance change pills let the player alter their character's appearance. They have no toxicity and no extra fields beyond the base item properties.
+
+### Stat Redistribution Pills
+```typescript
+interface StatRedistributionPillItem extends BasePillItem {
+  pillKind: 'stat_redistribution';
+  lifespanCost: number;
+  toxicity?: undefined;
+}
+```
+
+To let players swap existing values between physical stats, register the pill with `window.modAPI.actions.addItem` and omit toxicity. Set `lifespanCost` in years. For example, `lifespanCost: 5` requires at least five years of remaining lifespan. Confirming one or more swaps consumes one pill and deducts five years total.
 
 ## Examples
 
