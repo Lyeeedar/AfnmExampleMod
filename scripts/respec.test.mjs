@@ -4,7 +4,35 @@ import { modHooksRegistry } from '../../Cultivation/src/mod/modHooks';
 import { enhancedReducer } from '../../Cultivation/src/store';
 import { setModData } from '../../Cultivation/src/store/slices/modSlice';
 import { rootReducer } from '../../Cultivation/src/store';
-import { progression } from '../../Cultivation/src/mod/progression';
+import {
+  physicalStatistics,
+  physicalStatToName,
+} from '../../Cultivation/src/types/stat';
+import { realms, realmProgress } from '../../Cultivation/src/types/realm';
+import { statBirthBackgrounds } from '../../Cultivation/src/data/statBirthBackgrounds';
+import { worldAspects } from '../../Cultivation/src/data/life/worldAspects';
+import {
+  initialStartingStats,
+  adjustStartingStat,
+  remainingStatPoints,
+} from '../../Cultivation/src/util/newGamePointBuy';
+import { getStatBirthBackground } from '../../Cultivation/src/util/getStatBirthBackground';
+import { adjustCharacterStats } from '../../Cultivation/src/util/adjustCharacterStats';
+import { applyBreakthroughDynamicStats } from '../../Cultivation/src/util/applyBreakthroughDynamicStats';
+import { getOutOfCombatMaxHp } from '../../Cultivation/src/util/resetPlayerHp';
+import { pillUsageFlag } from '../../Cultivation/src/util/flag';
+import { planPillarBoardEdit } from '../../Cultivation/src/store/pillarBoardAction';
+import { itemsMatch } from '../../Cultivation/src/util/itemMatching';
+import {
+  doAddItemBatch,
+  doRemoveItemBatch,
+} from '../../Cultivation/src/store/slices/inventorySlice';
+import { simulateGrid } from '../../Cultivation/src/screens/pillarGrid/simulateGrid';
+import { getPillarCreationStats } from '../../Cultivation/src/util/getPillarCreationStats';
+import { initialGrid } from '../../Cultivation/src/screens/pillarGrid/initialGrid';
+import { createPlayerCombatEntity } from '../../Cultivation/src/util/createPlayerCombatEntity';
+import { createPlayerCraftingEntity } from '../../Cultivation/src/util/createPlayerCraftingEntity';
+
 import { itemMap } from '../../Cultivation/src/data/items/items';
 import { childBackgrounds } from '../../Cultivation/src/data/childBackgrounds';
 import { startingTreasures } from '../../Cultivation/src/data/newGame';
@@ -19,7 +47,21 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 test('rebuilds using live game data and reverses cleanly', async () => {
   const raw = rootReducer(undefined, { type: '@@INIT' });
-  const starting = { ...progression.initialStats, eyes: 13, muscles: 13 };
+  function resolveGrant(def, player, breakthrough) {
+    const { name, description, physicalStats, socialStats } =
+      applyBreakthroughDynamicStats(def, {
+        player,
+        breakthrough,
+        get combatEntity() {
+          return createPlayerCombatEntity(player, breakthrough);
+        },
+        get craftingEntity() {
+          return createPlayerCraftingEntity(player, breakthrough);
+        },
+      });
+    return { name, description, physicalStats, socialStats };
+  }
+  const starting = { ...initialStartingStats, eyes: 13, muscles: 13 };
   const body = {
     forging: {
       count: 1,
@@ -45,21 +87,21 @@ test('rebuilds using live game data and reverses cleanly', async () => {
     ...raw.player.player,
     physicalStats: starting,
     background: [
-      progression.birthName(starting),
+      getStatBirthBackground(starting).name,
       childBackgrounds[0].name,
       startingTreasures[0].name,
     ],
   };
-  const bodyGrant = progression.resolve(breakthroughMap.bodyForging[0], p, {
+  const bodyGrant = resolveGrant(breakthroughMap.bodyForging[0], p, {
     previous: {},
     bodyForging: body,
   });
   const art = condensationArts[0];
-  const qi = progression.resolve(breakthroughMap.qiCondensation[0], p, {
+  const qi = resolveGrant(breakthroughMap.qiCondensation[0], p, {
     previous: {},
   });
-  const player = progression.adjustStats(
-    progression.adjustStats(p, bodyGrant, 1),
+  const player = adjustCharacterStats(
+    adjustCharacterStats(p, bodyGrant, 1),
     qi,
     1,
   );
@@ -70,7 +112,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
     player: { ...raw.player, player },
     gameData: {
       ...raw.gameData,
-      flags: { [progression.pillUsageFlag(pill.name)]: 1 },
+      flags: { [pillUsageFlag(pill.name)]: 1 },
     },
     breakthrough: {
       bodyForging: body,
@@ -85,15 +127,39 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   };
   let snapshot = state;
   const modAPI = {
-    progression,
     gameData: {
+      physicalStatistics,
+      physicalStatToName,
+      realms,
+      realmProgress,
+      statBirthBackgrounds,
+      majorWorldAspects: worldAspects,
+      initialStartingStats,
       items: itemMap,
       backgrounds: { child: childBackgrounds },
       startingTreasures,
       breakthroughs: breakthroughMap,
       forgedStats,
     },
-    utils: { getLifeSpan, getMaxQiDroplets },
+    utils: {
+      getLifeSpan,
+      getMaxQiDroplets,
+      adjustStartingStat,
+      remainingStatPoints,
+      getStatBirthBackground,
+      adjustCharacterStats,
+      applyBreakthroughDynamicStats,
+      getOutOfCombatMaxHp,
+      pillUsageFlag,
+      planPillarBoardEdit,
+      itemsMatch,
+      doAddItemBatch,
+      doRemoveItemBatch,
+      simulateGrid,
+      getPillarCreationStats,
+      createPlayerCombatEntity,
+      createPlayerCraftingEntity,
+    },
     getGameStateSnapshot: () => snapshot,
     actions: { registerOptionsUI },
     hooks: {
@@ -120,6 +186,31 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   assert.ok(render(true).includes('Rebuild character'));
   const { initial, rebuild, apply } =
     await import('../src/modContent/rebuild.ts');
+  const { exchangeItems, previewPillar } =
+    await import('../src/modContent/preview.ts');
+  const shard = Object.values(itemMap).find(
+    (i) => i.kind === 'pillar_shard' && i.realm === 'pillarCreation',
+  );
+  const board = { grid: initialGrid, shards: [], activatedShards: [] };
+  const save = {
+    ...raw,
+    breakthrough: { previous: {}, pillarCreation: board },
+    inventory: { ...raw.inventory, items: [{ name: shard.name, stacks: 1 }] },
+  };
+  const shards = initialGrid.slice(0, 2).map((cell) => {
+    const match = /^(-?\d+)-(-?\d+)$/.exec(cell);
+    return {
+      shard: shard.name,
+      pos: { x: Number(match[1]), y: Number(match[2]), rotation: 0 },
+    };
+  });
+  assert.equal(
+    previewPillar(save, { ...board, shards: shards.slice(0, 1) }).inventory
+      .items.length,
+    0,
+  );
+  assert.equal(previewPillar(save, { ...board, shards }), undefined);
+  assert.equal(save.inventory.items[0].stacks, 1);
   const recorded = recordStart({ player: p, flags: {} });
   const orb = Object.values(itemMap).find(
     (item) => item.physicalStatChoiceAmount,
@@ -127,7 +218,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   const flags = {
     ...recorded.flags,
     breakthroughbodyForgingMiddle: 1,
-    [progression.pillUsageFlag(orb.name)]: 1,
+    [pillUsageFlag(orb.name)]: 1,
   };
   const earned = {
     ...p,
@@ -174,7 +265,10 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   };
   const rebuilt = rebuild(advanced, first, moved);
   assert.deepEqual(rebuilt.errors, []);
-  assert.equal(rebuilt.player.background[0], progression.birthName(moved.base));
+  assert.equal(
+    rebuilt.player.background[0],
+    getStatBirthBackground(moved.base).name,
+  );
   assert.equal(
     rebuilt.player.physicalStats.dantian,
     starting.dantian + orb.physicalStatChoiceAmount,
@@ -188,18 +282,17 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   assert.equal(reopened.estimatedSplit, false);
   const pillarCreation = { grid: ['0-0'], shards: [], activatedShards: [] };
   const coreFormation = { compressions: 9 };
-  const coreGrant = progression.resolve(
-    breakthroughMap.coreFormation[0],
-    player,
-    { ...state.breakthrough, coreFormation },
-  );
+  const coreGrant = resolveGrant(breakthroughMap.coreFormation[0], player, {
+    ...state.breakthrough,
+    coreFormation,
+  });
   const previous = { ...state.breakthrough.previous, coreFormation: coreGrant };
   const pc = {
     ...state,
     player: {
       ...state.player,
       player: {
-        ...progression.adjustStats(player, coreGrant, 1),
+        ...adjustCharacterStats(player, coreGrant, 1),
         realm: 'pillarCreation',
       },
     },
@@ -226,7 +319,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
     bt: { ...pcDraft.bt, pillarCreation: { ...pillarCreation, grid: [] } },
   });
   assert.deepEqual(pending.bt.pillarCreation, pillarCreation);
-  const pillarGrant = progression.resolve(
+  const pillarGrant = resolveGrant(
     breakthroughMap.pillarCreation[0],
     pc.player.player,
     pc.breakthrough,
@@ -236,7 +329,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
     player: {
       ...pc.player,
       player: {
-        ...progression.adjustStats(pc.player.player, pillarGrant, 1),
+        ...adjustCharacterStats(pc.player.player, pillarGrant, 1),
         realm: 'lifeFlourishing',
       },
     },
@@ -296,7 +389,7 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   assert.ok(rebuild(state, draft, invalid).errors.length);
   const result = rebuild(state, draft, next);
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.flags[progression.pillUsageFlag(pill.name)], 0);
+  assert.deepEqual(result.flags[pillUsageFlag(pill.name)], 0);
   assert.deepEqual(result.bt.previous.bodyForging.physicalStats.flesh, 1);
   assert.deepEqual(
     result.bt.previous.qiCondensation.physicalStats,
@@ -318,10 +411,10 @@ test('rebuilds using live game data and reverses cleanly', async () => {
   const take = [{ name: startingTreasures[0].items[0].name, stacks: 1 }];
   const give = [{ name: startingTreasures[1].items[0].name, stacks: 1 }];
   assert.equal(
-    progression.exchangeItems({ ...state.inventory, items: [] }, take, give),
+    exchangeItems({ ...state.inventory, items: [] }, take, give),
     undefined,
   );
-  const exchange = progression.exchangeItems(
+  const exchange = exchangeItems(
     { ...state.inventory, items: take },
     take,
     give,

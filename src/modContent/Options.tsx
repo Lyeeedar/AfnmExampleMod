@@ -1,12 +1,14 @@
 /** @jsxRuntime classic */
 import React, { useState } from 'react';
+import { game, exportsForGame } from './api';
+import { eligible, previewPillar } from './preview';
 import type {
   ModOptionsFC,
   PhysicalStatistic,
   RootState,
   BreakthroughState,
 } from 'afnm-types';
-import { game, total, rules, type StartingStats } from './allocation';
+import { total, type StartingStats } from './allocation';
 import { initial, arts, paths, rebuild, apply, type Draft } from './rebuild';
 
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -67,7 +69,7 @@ function Points({
   base?: boolean;
 }) {
   function change(k: PhysicalStatistic, n: -1 | 1) {
-    if (base) return rules().adjustStartingStat(values, k, n);
+    if (base) return exportsForGame().utils.adjustStartingStat(values, k, n);
     return left < n || values[k] + n < 0
       ? values
       : { ...values, [k]: values[k] + n };
@@ -78,9 +80,9 @@ function Points({
         {label} · {left} left
       </legend>
       <div className="rc-grid">
-        {rules().stats.map((k) => (
+        {exportsForGame().gameData.physicalStatistics.map((k) => (
           <div key={k}>
-            {rules().statNames[k]}
+            {exportsForGame().gameData.physicalStatToName[k]}
             <div>
               <button
                 aria-label={'Decrease ' + k}
@@ -141,7 +143,7 @@ function PillarEditor({
   }
   const canExtend =
     adjacent.size > 0 &&
-    rules().previewPillar(state, {
+    previewPillar(state, {
       ...pillar,
       grid: [...pillar.grid, ...[...adjacent].slice(0, 1)],
     });
@@ -165,7 +167,7 @@ function PillarEditor({
       shards: shard ? [...others, { shard, pos, variantIndex }] : others,
     });
   }
-  const preview = rules().previewPillar(state, pillar);
+  const preview = previewPillar(state, pillar);
   return (
     <fieldset>
       <legend>Pillar</legend>
@@ -317,7 +319,10 @@ const EditorContents: ModOptionsFC = ({ api }) => {
   const [message, say] = useState('');
   const [done, finish] = useState(false);
   const { bt, child, base } = draft;
-  const { stats, remainingStatPoints, birthName, mainAspects } = rules();
+  const { physicalStatistics: stats, majorWorldAspects: mainAspects } =
+    exportsForGame().gameData;
+  const { remainingStatPoints, getStatBirthBackground } =
+    exportsForGame().utils;
   const { completed } = start;
   const forge = completed.includes('bodyForging')
       ? bt.bodyForging?.forging
@@ -431,7 +436,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
               checked={forge.forgedStats[k]}
               onChange={() => toggle(k)}
             />
-            {rules().statNames[k]}
+            {exportsForGame().gameData.physicalStatToName[k]}
           </label>
           {opening?.open && forge.forgedStats[k] && (
             <Select
@@ -476,9 +481,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
     if (!prior || game.gameData.breakthroughs[realm].length < 2) return null;
     const choices = game.gameData.breakthroughs[realm]
       .filter(
-        (b) =>
-          b.name === start.bt.previous[realm]?.name ||
-          rules().eligible(b, p, bt),
+        (b) => b.name === start.bt.previous[realm]?.name || eligible(b, p, bt),
       )
       .map((b) => b.name);
     return choices.length > 1 ? (
@@ -581,7 +584,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
           {base && start.birth && (
             <Points
               base
-              label={'Starting stats · ' + birthName(base)}
+              label={'Starting stats · ' + getStatBirthBackground(base).name}
               values={base}
               left={remainingStatPoints(base)}
               onChange={(base) => update({ base })}
@@ -666,7 +669,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
             <div className="rc-grid">
               {stats.map((k) => (
                 <div key={k}>
-                  {rules().statNames[k]}
+                  {exportsForGame().gameData.physicalStatToName[k]}
                   <br />
                   {p.physicalStats[k]} →{' '}
                   <strong>{result.player.physicalStats[k]}</strong>
