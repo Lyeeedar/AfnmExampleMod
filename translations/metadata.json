@@ -1,0 +1,320 @@
+{
+  "entries": {
+    "data/AfnmExampleMod/src:mod": {
+      "Respec": {
+        "english": "Respec",
+        "occurrences": [
+          {
+            "category": "data",
+            "fieldKey": "[name] Respec",
+            "objectId": "AfnmExampleMod/src:mod"
+          }
+        ],
+        "sources": [
+          {
+            "context": "data-getMetadata/name",
+            "file": "src/mod.ts"
+          }
+        ],
+        "translationContext": ""
+      }
+    },
+    "data/src/modContent:allocation": {
+      "Minor breakthroughs": {
+        "english": "Minor breakthroughs",
+        "occurrences": [
+          {
+            "category": "data",
+            "fieldKey": "[label] Minor breakthroughs",
+            "objectId": "src/modContent:allocation"
+          }
+        ],
+        "sources": [
+          {
+            "context": "data-label",
+            "file": "src/modContent/allocation.ts"
+          }
+        ],
+        "translationContext": ""
+      }
+    },
+    "jsx/src/modContent/Options": {
+      "Character rebuilt. Close this window to return to the game.": {
+        "english": "Character rebuilt. Close this window to return to the game.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Character rebuilt. Close this window to return to the game.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Choose layout": {
+        "english": "Choose layout",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Choose layout",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Choose position": {
+        "english": "Choose position",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Choose position",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Current → Proposed": {
+        "english": "Current → Proposed",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Current → Proposed",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Finish combat or crafting before rebuilding.": {
+        "english": "Finish combat or crafting before rebuilding.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Finish combat or crafting before rebuilding.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Move points within each group. Your lifetime pill counts stay the same.": {
+        "english": "Move points within each group. Your lifetime pill counts stay the same.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Move points within each group. Your lifetime pill counts stay the same.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Pillar": {
+        "english": "Pillar",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Pillar",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Rebuild character": {
+        "english": "Rebuild character",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Rebuild character",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Remove empty tile": {
+        "english": "Remove empty tile",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Remove empty tile",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Reset changes": {
+        "english": "Reset changes",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Reset changes",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Starting stats are estimated from your birth and current totals.": {
+        "english": "Starting stats are estimated from your birth and current totals.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Starting stats are estimated from your birth and current totals.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "The original allocation of minor breakthrough points is estimated.": {
+        "english": "The original allocation of minor breakthrough points is estimated.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] The original allocation of minor breakthrough points is estimated.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "The original allocation of orb points is estimated.": {
+        "english": "The original allocation of orb points is estimated.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] The original allocation of orb points is estimated.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "The original point buy could not be verified. Starting stats are preserved.": {
+        "english": "The original point buy could not be verified. Starting stats are preserved.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] The original point buy could not be verified. Starting stats are preserved.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Unmatched points stay where they are.": {
+        "english": "Unmatched points stay where they are.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Unmatched points stay where they are.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      },
+      "Use the minus button to free points, then spend them with the plus button.": {
+        "english": "Use the minus button to free points, then spend them with the plus button.",
+        "occurrences": [
+          {
+            "category": "jsx",
+            "fieldKey": "[string] Use the minus button to free points, then spend them with the plus button.",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "jsx-text",
+            "file": "src/modContent/Options.tsx"
+          }
+        ],
+        "translationContext": ""
+      }
+    }
+  },
+  "format": "afnm-translation-metadata",
+  "maxFileBytes": 1048576,
+  "partitioning": "group-hash-8-v1",
+  "version": 2
+}

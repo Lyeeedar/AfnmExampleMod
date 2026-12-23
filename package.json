@@ -1,9 +1,9 @@
 {
-  "name": "my-afnm-mod",
+  "name": "respec-character",
   "version": "0.0.1",
-  "description": "A mod for AFNM",
+  "description": "Reassign stats and cultivation choices for the loaded character.",
   "author": {
-    "name": "<your name>"
+    "name": "Lyeee"
   },
   "main": "dist/mod.js",
   "scripts": {
@@ -11,7 +11,8 @@
     "prebuild": "afnm-extract-translations",
     "build": "webpack --mode production",
     "postbuild": "node scripts/copy-translations.js && node scripts/zip-dist.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-respec.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
