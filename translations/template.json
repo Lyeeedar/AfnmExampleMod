@@ -1,13 +1,32 @@
 {
-  "items": {
-    "src/modContent:item:The Best Treasure": {
-      "[description] Wooo mod content.": "",
-      "[name] The Best Treasure": ""
+  "entries": {
+    "data/AfnmExampleMod/src:mod": {
+      "Respec": ""
+    },
+    "data/src/modContent:allocation": {
+      "Minor breakthroughs": ""
+    },
+    "jsx/src/modContent/Options": {
+      "Character rebuilt. Close this window to return to the game.": "",
+      "Choose layout": "",
+      "Choose position": "",
+      "Current → Proposed": "",
+      "Finish combat or crafting before rebuilding.": "",
+      "Move points within each group. Your lifetime pill counts stay the same.": "",
+      "Pillar": "",
+      "Rebuild character": "",
+      "Remove empty tile": "",
+      "Reset changes": "",
+      "Starting stats are estimated from your birth and current totals.": "",
+      "The original allocation of minor breakthrough points is estimated.": "",
+      "The original allocation of orb points is estimated.": "",
+      "The original point buy could not be verified. Starting stats are preserved.": "",
+      "Unmatched points stay where they are.": "",
+      "Use the minus button to free points, then spend them with the plus button.": ""
     }
   },
-  "techniques": {
-    "src/modContent:technique:Test technique": {
-      "[name] Test technique": ""
-    }
-  }
+  "format": "afnm-translations",
+  "maxFileBytes": 1048576,
+  "partitioning": "group-hash-8-v1",
+  "version": 2
 }
