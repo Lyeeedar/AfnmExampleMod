@@ -1,3 +1,4 @@
+import { physicalStatistics as stats, realms, realmProgress } from 'afnm-types';
 import type {
   PlayerEntity,
   RootState,
@@ -8,20 +9,15 @@ import type {
 import { game, exportsForGame } from './api';
 export type StartingStats = PlayerEntity['physicalStats'];
 export const total = (values: StartingStats) =>
-  exportsForGame().gameData.physicalStatistics.reduce(
-    (n, k) => n + values[k],
-    0,
-  );
+  stats.reduce((n, k) => n + values[k], 0);
 export function numbers(fn: (stat: PhysicalStatistic) => number) {
   const result = { ...exportsForGame().gameData.initialStartingStats };
-  for (const k of exportsForGame().gameData.physicalStatistics)
-    result[k] = fn(k);
+  for (const k of stats) result[k] = fn(k);
   return result;
 }
 const key = (k: PhysicalStatistic) => 'respecStarting_' + k;
 export function remember(flags: Record<string, number>, base: StartingStats) {
-  for (const k of exportsForGame().gameData.physicalStatistics)
-    flags[key(k)] = base[k];
+  for (const k of stats) flags[key(k)] = base[k];
 }
 export const used = (pill: ConsumablePillItem) =>
   exportsForGame().utils.pillUsageFlag(pill.name);
@@ -52,8 +48,7 @@ export function recordStart(p: PlayerEntity, flags: Record<string, number>) {
 // Find a legal starting spread that accounts for the saved birth and earned points.
 // Prefer exact totals. Keep excess, unclassified rewards on their original stats.
 function infer(pool: StartingStats, birth: string, earned: number) {
-  const { physicalStatistics: stats, initialStartingStats: initialStats } =
-    exportsForGame().gameData;
+  const { initialStartingStats: initialStats } = exportsForGame().gameData;
   const { adjustStartingStat, getStatBirthBackground, remainingStatPoints } =
     exportsForGame().utils;
   const target = total(pool) - earned;
@@ -96,12 +91,7 @@ export function allocations(state: RootState) {
   const p = state.player.player,
     flags = state.gameData.flags;
   // The game prepares slots in the current realm before the breakthrough is earned.
-  const {
-    realms,
-    realmProgress,
-    physicalStatistics: stats,
-    statBirthBackgrounds,
-  } = exportsForGame().gameData;
+  const { statBirthBackgrounds } = exportsForGame().gameData;
   const completed = realms.filter(
     (realm, i) =>
       i < realms.indexOf(p.realm) && !!state.breakthrough.previous[realm],
@@ -109,8 +99,7 @@ export function allocations(state: RootState) {
   const pool = beforeBackground(p, childhood(p));
   for (const realm of completed) {
     const reward = state.breakthrough.previous[realm];
-    for (const k of exportsForGame().gameData.physicalStatistics)
-      pool[k] -= reward?.physicalStats[k] ?? 0;
+    for (const k of stats) pool[k] -= reward?.physicalStats[k] ?? 0;
   }
   const groups = new Map<string, ConsumablePillItem[]>();
   const rows: Allocation[] = [];
@@ -125,8 +114,7 @@ export function allocations(state: RootState) {
         label: item.name,
         count: n * item.physicalStatChoiceAmount,
       });
-    for (const k of exportsForGame().gameData.physicalStatistics)
-      pool[k] -= n * (item.physicalStats[k] ?? 0);
+    for (const k of stats) pool[k] -= n * (item.physicalStats[k] ?? 0);
     if (item.consumptionGroup) {
       const group = groups.get(item.consumptionGroup) ?? [];
       group.push(item);

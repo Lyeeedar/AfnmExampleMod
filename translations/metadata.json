@@ -1,6 +1,6 @@
 {
   "entries": {
-    "data/AfnmExampleMod/src:mod": {
+    "$root": {
       "Respec": {
         "english": "Respec",
         "occurrences": [
@@ -8,12 +8,21 @@
             "category": "data",
             "fieldKey": "[name] Respec",
             "objectId": "AfnmExampleMod/src:mod"
+          },
+          {
+            "category": "ui",
+            "fieldKey": "[string] Respec",
+            "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
             "context": "data-getMetadata/name",
             "file": "src/mod.ts"
+          },
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx"
           }
         ],
         "translationContext": ""
@@ -38,278 +47,1124 @@
         "translationContext": ""
       }
     },
-    "jsx/src/modContent/Options": {
-      "Character rebuilt. Close this window to return to the game.": {
+    "ui/src/modContent/Options": {
+      "Active: {count} · Stability: {value} · Negative stability: {negative}:respec": {
+        "english": "Active: {count} · Stability: {value} · Negative stability: {negative}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Active: {count} · Stability: {value} · Negative stability: {negative}",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Add tile:respec": {
+        "english": "Add tile",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Add tile",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Awaken {count}:respec": {
+        "english": "Awaken {count}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Awaken {count}",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Awakenings:respec": {
+        "english": "Awakenings",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Awakenings",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Background:respec": {
+        "english": "Background",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Background",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Breakthroughs:respec": {
+        "english": "Breakthroughs",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Breakthroughs",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Character rebuilt. Close this window to return to the game.:respec": {
         "english": "Character rebuilt. Close this window to return to the game.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Character rebuilt. Close this window to return to the game.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Character rebuilt. Close this window to return to the game.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Choose layout": {
+      "Childhood:respec": {
+        "english": "Childhood",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Childhood",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Choose layout:respec": {
         "english": "Choose layout",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Choose layout",
+            "category": "ui",
+            "fieldKey": "[string:respec] Choose layout",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Choose position": {
+      "Choose position:respec": {
         "english": "Choose position",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Choose position",
+            "category": "ui",
+            "fieldKey": "[string:respec] Choose position",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Current → Proposed": {
+      "Choose {count}:respec": {
+        "english": "Choose {count}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Choose {count}",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Condensation art:respec": {
+        "english": "Condensation art",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Condensation art",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Copy saved layout:respec": {
+        "english": "Copy saved layout",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Copy saved layout",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Current → Proposed:respec": {
         "english": "Current → Proposed",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Current → Proposed",
+            "category": "ui",
+            "fieldKey": "[string:respec] Current → Proposed",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Finish combat or crafting before rebuilding.": {
+      "Decrease {stat}:respec": {
+        "english": "Decrease {stat}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Decrease {stat}",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Empty:respec": {
+        "english": "Empty",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Empty",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Finish combat or crafting before rebuilding.:respec": {
         "english": "Finish combat or crafting before rebuilding.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Finish combat or crafting before rebuilding.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Finish combat or crafting before rebuilding.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Move points within each group. Your lifetime pill counts stay the same.": {
+      "Forgings:respec": {
+        "english": "Forgings",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Forgings",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Increase {stat}:respec": {
+        "english": "Increase {stat}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Increase {stat}",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Minor stats:respec": {
+        "english": "Minor stats",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Minor stats",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Move points within each group. Your lifetime pill counts stay the same.:respec": {
         "english": "Move points within each group. Your lifetime pill counts stay the same.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Move points within each group. Your lifetime pill counts stay the same.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Move points within each group. Your lifetime pill counts stay the same.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Pillar": {
+      "None:respec": {
+        "english": "None",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] None",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Path:respec": {
+        "english": "Path",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Path",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Pillar:respec": {
         "english": "Pillar",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Pillar",
+            "category": "ui",
+            "fieldKey": "[string:respec] Pillar",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Rebuild character": {
+      "Pills:respec": {
+        "english": "Pills",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Pills",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Realm choices:respec": {
+        "english": "Realm choices",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Realm choices",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Reassign consumed stat pills:respec": {
+        "english": "Reassign consumed stat pills",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Reassign consumed stat pills",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Rebuild character:respec": {
         "english": "Rebuild character",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Rebuild character",
+            "category": "ui",
+            "fieldKey": "[string:respec] Rebuild character",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Remove empty tile": {
+      "Remove empty tile:respec": {
         "english": "Remove empty tile",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Remove empty tile",
+            "category": "ui",
+            "fieldKey": "[string:respec] Remove empty tile",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Reset changes": {
+      "Reset changes:respec": {
         "english": "Reset changes",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Reset changes",
+            "category": "ui",
+            "fieldKey": "[string:respec] Reset changes",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Starting stats are estimated from your birth and current totals.": {
+      "Rotation:respec": {
+        "english": "Rotation",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Rotation",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Shard:respec": {
+        "english": "Shard",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Shard",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Starting stats are estimated from your birth and current totals.:respec": {
         "english": "Starting stats are estimated from your birth and current totals.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Starting stats are estimated from your birth and current totals.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Starting stats are estimated from your birth and current totals.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "The original allocation of minor breakthrough points is estimated.": {
+      "Starting stats, childhood and treasure:respec": {
+        "english": "Starting stats, childhood and treasure",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Starting stats, childhood and treasure",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Starting stats:respec": {
+        "english": "Starting stats",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Starting stats",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Starting treasure:respec": {
+        "english": "Starting treasure",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Starting treasure",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Stat pills and choice orbs:respec": {
+        "english": "Stat pills and choice orbs",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Stat pills and choice orbs",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "The original allocation of minor breakthrough points is estimated.:respec": {
         "english": "The original allocation of minor breakthrough points is estimated.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] The original allocation of minor breakthrough points is estimated.",
+            "category": "ui",
+            "fieldKey": "[string:respec] The original allocation of minor breakthrough points is estimated.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "The original allocation of orb points is estimated.": {
+      "The original allocation of orb points is estimated.:respec": {
         "english": "The original allocation of orb points is estimated.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] The original allocation of orb points is estimated.",
+            "category": "ui",
+            "fieldKey": "[string:respec] The original allocation of orb points is estimated.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "The original point buy could not be verified. Starting stats are preserved.": {
+      "The original point buy could not be verified. Starting stats are preserved.:respec": {
         "english": "The original point buy could not be verified. Starting stats are preserved.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] The original point buy could not be verified. Starting stats are preserved.",
+            "category": "ui",
+            "fieldKey": "[string:respec] The original point buy could not be verified. Starting stats are preserved.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Unmatched points stay where they are.": {
+      "Tile:respec": {
+        "english": "Tile",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Tile",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Tiles, shards and saved layouts:respec": {
+        "english": "Tiles, shards and saved layouts",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Tiles, shards and saved layouts",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Unmatched points stay where they are.:respec": {
         "english": "Unmatched points stay where they are.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Unmatched points stay where they are.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Unmatched points stay where they are.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
       },
-      "Use the minus button to free points, then spend them with the plus button.": {
+      "Use the minus button to free points, then spend them with the plus button.:respec": {
         "english": "Use the minus button to free points, then spend them with the plus button.",
         "occurrences": [
           {
-            "category": "jsx",
-            "fieldKey": "[string] Use the minus button to free points, then spend them with the plus button.",
+            "category": "ui",
+            "fieldKey": "[string:respec] Use the minus button to free points, then spend them with the plus button.",
             "objectId": "src/modContent/Options"
           }
         ],
         "sources": [
           {
-            "context": "jsx-text",
-            "file": "src/modContent/Options.tsx"
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
           }
         ],
-        "translationContext": ""
+        "translationContext": "respec"
+      },
+      "Variant:respec": {
+        "english": "Variant",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Variant",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "World aspect:respec": {
+        "english": "World aspect",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] World aspect",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "{count} left:respec": {
+        "english": "{count} left",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] {count} left",
+            "objectId": "src/modContent/Options"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/Options.tsx",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      }
+    },
+    "ui/src/modContent/rebuild": {
+      "Allocate all points for {name}.:respec": {
+        "english": "Allocate all points for {name}.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Allocate all points for {name}.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Character changed. Reopen the editor and try again.:respec": {
+        "english": "Character changed. Reopen the editor and try again.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Character changed. Reopen the editor and try again.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Check pillar capacity and available shards.:respec": {
+        "english": "Check pillar capacity and available shards.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Check pillar capacity and available shards.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Invalid allocation:respec": {
+        "english": "Invalid allocation",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Invalid allocation",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Invalid awakening for {name}.:respec": {
+        "english": "Invalid awakening for {name}.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Invalid awakening for {name}.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Invalid starting stats:respec": {
+        "english": "Invalid starting stats",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Invalid starting stats",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Keep awakened stats forged.:respec": {
+        "english": "Keep awakened stats forged.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Keep awakened stats forged.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Keep the same number of awakenings.:respec": {
+        "english": "Keep the same number of awakenings.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Keep the same number of awakenings.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Keep the same number of forgings.:respec": {
+        "english": "Keep the same number of forgings.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Keep the same number of forgings.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Missing breakthrough history:respec": {
+        "english": "Missing breakthrough history",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Missing breakthrough history",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Pill limit exceeded for {name}.:respec": {
+        "english": "Pill limit exceeded for {name}.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Pill limit exceeded for {name}.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Place the original, unmodified starting treasure in your inventory before exchanging it.:respec": {
+        "english": "Place the original, unmodified starting treasure in your inventory before exchanging it.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Place the original, unmodified starting treasure in your inventory before exchanging it.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Requirements unmet for {name}.:respec": {
+        "english": "Requirements unmet for {name}.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Requirements unmet for {name}.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "This lifespan would be too short.:respec": {
+        "english": "This lifespan would be too short.",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] This lifespan would be too short.",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
+      },
+      "Unknown breakthrough: {name}:respec": {
+        "english": "Unknown breakthrough: {name}",
+        "occurrences": [
+          {
+            "category": "ui",
+            "fieldKey": "[string:respec] Unknown breakthrough: {name}",
+            "objectId": "src/modContent/rebuild"
+          }
+        ],
+        "sources": [
+          {
+            "context": "t-call",
+            "file": "src/modContent/rebuild.ts",
+            "translationContext": "respec"
+          }
+        ],
+        "translationContext": "respec"
       }
     }
   },

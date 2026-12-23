@@ -1,3 +1,4 @@
+import { physicalStatistics as stats, physicalStatToName } from 'afnm-types';
 import { game, exportsForGame } from './api';
 import {
   eligible,
@@ -14,6 +15,7 @@ import {
   total,
   used,
 } from './allocation';
+const t = game.utils?.t;
 export function initial(state: RootState) {
   const allocation = allocations(state);
   return {
@@ -34,7 +36,6 @@ export const arts = () =>
   );
 export function rebuild(state: RootState, start: Draft, d: Draft) {
   const old = state.player.player;
-  const { physicalStatistics: stats } = exportsForGame().gameData;
   const { remainingStatPoints, adjustCharacterStats: adjustStats } =
     exportsForGame().utils;
   let player = {
@@ -59,7 +60,7 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
   const errors: string[] = [];
   if (start.base && d.base && start.birth) {
     if (!(remainingStatPoints(d.base) >= 0))
-      throw Error('Invalid starting stats');
+      throw Error(t('Invalid starting stats', {}, 'respec'));
     for (const k of stats) player.physicalStats[k] += d.base[k] - start.base[k];
     player.background[player.background.indexOf(start.birth)] =
       exportsForGame().utils.getStatBirthBackground(d.base).name;
@@ -73,16 +74,26 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
   d.rows.forEach(({ values, label, pills }, i) => {
     const before = start.rows[i].values;
     if (total(values) !== total(before))
-      errors.push('Allocate all points for ' + label);
+      errors.push(
+        t('Allocate all points for {name}.', { name: t(label) }, 'respec'),
+      );
     stats.forEach((k, j) => {
       if (!Number.isInteger(values[k]) || values[k] < 0)
-        throw Error('Invalid allocation');
+        throw Error(t('Invalid allocation', {}, 'respec'));
       player.physicalStats[k] +=
         (values[k] - before[k]) * (pills?.[j].physicalStats[k] ?? 1);
       if (!pills) flags[allocationKey(label, k)] = values[k];
       if (pills) {
         if (values[k] > pills[j].max)
-          errors.push('Pill limit exceeded for ' + k);
+          errors.push(
+            t(
+              'Pill limit exceeded for {name}.',
+              {
+                name: t(physicalStatToName[k], {}, 'physicalStat'),
+              },
+              'respec',
+            ),
+          );
         if (values[k] !== before[k]) flags[used(pills[j])] = values[k];
       }
     });
@@ -95,30 +106,41 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
     stats.filter((k) => forge.forgedStats[k]).length !==
       start.bt.bodyForging?.forging?.count
   )
-    errors.push('Keep the same number of forgings.');
+    errors.push(t('Keep the same number of forgings.', {}, 'respec'));
   if (
     opening &&
     forge &&
     stats.some((k) => opening.opened[k] && !forge.forgedStats[k])
   )
-    errors.push('Keep awakened stats forged.');
+    errors.push(t('Keep awakened stats forged.', {}, 'respec'));
   if (opening && opening !== start.bt.greaterMeridianOpening) {
     if (
       Object.keys(opening.opened).length !==
       start.bt.greaterMeridianOpening?.count
     )
-      errors.push('Keep the same number of awakenings.');
+      errors.push(t('Keep the same number of awakenings.', {}, 'respec'));
     for (const k of stats) {
       const path = opening.opened[k];
       if (path && (!forge?.forgedStats[k] || !paths(k).includes(path)))
-        errors.push('Invalid awakening for ' + k);
+        errors.push(
+          t(
+            'Invalid awakening for {name}.',
+            {
+              name: t(physicalStatToName[k], {}, 'physicalStat'),
+            },
+            'respec',
+          ),
+        );
     }
   }
   let inventory = state.inventory;
   if (bt.pillarCreation && bt.pillarCreation !== start.bt.pillarCreation) {
     const pillar = bt.pillarCreation;
     const preview = previewPillar(state, pillar);
-    if (!preview) throw Error('Check pillar capacity and available shards.');
+    if (!preview)
+      throw Error(
+        t('Check pillar capacity and available shards.', {}, 'respec'),
+      );
     inventory = preview.inventory;
     bt.pillarCreation = preview.pillar;
     if (player.currentPillarLayout) {
@@ -144,7 +166,11 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
     );
     if (!exchanged)
       errors.push(
-        'Place the original, unmodified starting treasure in your inventory before exchanging it.',
+        t(
+          'Place the original, unmodified starting treasure in your inventory before exchanging it.',
+          {},
+          'respec',
+        ),
       );
     else {
       inventory = exchanged;
@@ -168,19 +194,24 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
   for (const realm of completed) {
     const prior = start.bt.previous[realm],
       chosen = d.bt.previous[realm];
-    if (!prior || !chosen) throw Error('Missing breakthrough history');
+    if (!prior || !chosen)
+      throw Error(t('Missing breakthrough history', {}, 'respec'));
     const def = game.gameData.breakthroughs[realm].find(
       (b) => b.name === chosen.name,
     );
     if (!def && chosen.name !== prior.name)
-      throw Error('Unknown breakthrough ' + chosen.name);
+      throw Error(
+        t('Unknown breakthrough: {name}', { name: t(chosen.name) }, 'respec'),
+      );
     const before = { ...player, realm };
     const check =
       realm === 'pillarCreation'
         ? bt.pillarCreation !== start.bt.pillarCreation
         : chosen.name !== prior.name && realm !== 'qiCondensation';
     if (def && check && !eligible(def, before, bt))
-      errors.push('Requirements unmet for ' + def.name);
+      errors.push(
+        t('Requirements unmet for {name}.', { name: t(def.name) }, 'respec'),
+      );
     const reward = def
       ? {
           ...resolveGrant(def, before, bt),
@@ -191,7 +222,7 @@ export function rebuild(state: RootState, start: Draft, d: Draft) {
     player = adjustStats(player, reward, 1);
   }
   if (game.utils.getLifeSpan(player, bt) <= player.socialStats.age)
-    errors.push('This lifespan would be too short.');
+    errors.push(t('This lifespan would be too short.', {}, 'respec'));
   if (player.qiDroplets !== undefined)
     player.qiDroplets = Math.min(
       player.qiDroplets,
@@ -242,5 +273,7 @@ export function apply(
     unsubscribe();
   }
   if (!applied)
-    throw Error('Character changed. Reopen the editor and try again.');
+    throw Error(
+      t('Character changed. Reopen the editor and try again.', {}, 'respec'),
+    );
 }

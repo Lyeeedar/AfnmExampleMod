@@ -1,3 +1,4 @@
+import { physicalStatistics as stats, physicalStatToName } from 'afnm-types';
 /** @jsxRuntime classic */
 import React, { useState } from 'react';
 import { game, exportsForGame } from './api';
@@ -11,6 +12,7 @@ import type {
 import { total, type StartingStats } from './allocation';
 import { initial, arts, paths, rebuild, apply, type Draft } from './rebuild';
 
+const t = game.utils?.t;
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function Select({
   label,
@@ -29,7 +31,7 @@ function Select({
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         {[...new Set([...choices, value])].map((name) => (
           <option key={name} value={name}>
-            {title(name) || 'None'}
+            {name ? t(title(name)) : t('None', {}, 'respec')}
           </option>
         ))}
       </select>
@@ -77,15 +79,21 @@ function Points({
   return (
     <fieldset>
       <legend>
-        {label} · {left} left
+        {label} · {t('{count} left', { count: left }, 'respec')}
       </legend>
       <div className="rc-grid">
-        {exportsForGame().gameData.physicalStatistics.map((k) => (
+        {stats.map((k) => (
           <div key={k}>
-            {exportsForGame().gameData.physicalStatToName[k]}
+            {t(physicalStatToName[k], {}, 'physicalStat')}
             <div>
               <button
-                aria-label={'Decrease ' + k}
+                aria-label={t(
+                  'Decrease {stat}',
+                  {
+                    stat: t(physicalStatToName[k], {}, 'physicalStat'),
+                  },
+                  'respec',
+                )}
                 disabled={change(k, -1) === values}
                 onClick={() => onChange(change(k, -1))}
               >
@@ -93,7 +101,13 @@ function Points({
               </button>
               <strong>{values[k]}</strong>
               <button
-                aria-label={'Increase ' + k}
+                aria-label={t(
+                  'Increase {stat}',
+                  {
+                    stat: t(physicalStatToName[k], {}, 'physicalStat'),
+                  },
+                  'respec',
+                )}
                 disabled={change(k, 1) === values}
                 onClick={() => onChange(change(k, 1))}
               >
@@ -170,10 +184,10 @@ function PillarEditor({
   const preview = previewPillar(state, pillar);
   return (
     <fieldset>
-      <legend>Pillar</legend>
+      <legend>{t('Pillar', {}, 'respec')}</legend>
       {!!layouts.length && (
         <label>
-          Copy saved layout
+          {t('Copy saved layout', {}, 'respec')}
           <select
             value=""
             onChange={(e) => {
@@ -181,7 +195,7 @@ function PillarEditor({
               if (found) load(found.layout);
             }}
           >
-            <option value="">Choose layout</option>
+            <option value="">{t('Choose layout', {}, 'respec')}</option>
             {layouts.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name || l.id}
@@ -192,7 +206,7 @@ function PillarEditor({
       )}
       {canExtend && (
         <label>
-          Add tile
+          {t('Add tile', {}, 'respec')}
           <select
             value=""
             onChange={(e) => {
@@ -202,7 +216,7 @@ function PillarEditor({
               setCell(next);
             }}
           >
-            <option value="">Choose position</option>
+            <option value="">{t('Choose position', {}, 'respec')}</option>
             {[...adjacent].map((pos) => (
               <option key={pos} value={pos}>
                 {pos}
@@ -213,16 +227,23 @@ function PillarEditor({
       )}
       {preview && (
         <p>
-          {preview.pillar.activatedShards.length} active · Stability{' '}
-          {preview.stability} · Negative stability {preview.negativeStability}
+          {t(
+            'Active: {count} · Stability: {value} · Negative stability: {negative}',
+            {
+              count: preview.pillar.activatedShards.length,
+              value: preview.stability,
+              negative: preview.negativeStability,
+            },
+            'respec',
+          )}
         </p>
       )}
       <label>
-        Tile
+        {t('Tile', {}, 'respec')}
         <select value={cell} onChange={(e) => setCell(e.target.value)}>
           {pillar.grid.map((pos) => (
             <option key={pos} value={pos}>
-              {pos} · {at(pos)?.shard ?? 'Empty'}
+              {pos} · {t(at(pos)?.shard ?? t('Empty', {}, 'respec'))}
               {preview?.pillar.activatedShards.some((a) => a.position === pos)
                 ? ' ✓'
                 : ''}
@@ -239,11 +260,11 @@ function PillarEditor({
             })
           }
         >
-          Remove empty tile
+          {t('Remove empty tile', {}, 'respec')}
         </button>
       )}
       <Select
-        label="Shard"
+        label={t('Shard', {}, 'respec')}
         value={placed?.shard ?? ''}
         onChange={(v) => place(v)}
         choices={['', ...[...names].sort()]}
@@ -251,7 +272,7 @@ function PillarEditor({
       {placed && item?.kind === 'pillar_shard' && (
         <>
           <label>
-            Rotation
+            {t('Rotation', {}, 'respec')}
             <select
               value={placed.pos.rotation}
               onChange={(e) =>
@@ -267,7 +288,7 @@ function PillarEditor({
           </label>
           {item.variants && item.variants.length > 1 && (
             <label>
-              Variant
+              {t('Variant', {}, 'respec')}
               <select
                 value={placed.variantIndex ?? 0}
                 onChange={(e) =>
@@ -280,7 +301,7 @@ function PillarEditor({
               >
                 {item.variants.map((v, i) => (
                   <option key={i} value={i}>
-                    {v.title}
+                    {t(v.displayName ?? v.title)}
                   </option>
                 ))}
               </select>
@@ -319,8 +340,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
   const [message, say] = useState('');
   const [done, finish] = useState(false);
   const { bt, child, base } = draft;
-  const { physicalStatistics: stats, majorWorldAspects: mainAspects } =
-    exportsForGame().gameData;
+  const { majorWorldAspects: mainAspects } = exportsForGame().gameData;
   const { remainingStatPoints, getStatBirthBackground } =
     exportsForGame().utils;
   const { completed } = start;
@@ -382,15 +402,25 @@ const EditorContents: ModOptionsFC = ({ api }) => {
     });
   }
   if (done)
-    return <p>Character rebuilt. Close this window to return to the game.</p>;
+    return (
+      <p>
+        {t(
+          'Character rebuilt. Close this window to return to the game.',
+          {},
+          'respec',
+        )}
+      </p>
+    );
   if (state.combat.playerState || state.crafting.progressState)
-    return <p>Finish combat or crafting before rebuilding.</p>;
+    return (
+      <p>{t('Finish combat or crafting before rebuilding.', {}, 'respec')}</p>
+    );
   let result: ReturnType<typeof rebuild> | undefined;
   let error = '';
   try {
     result = rebuild(state, start, draft);
   } catch (e) {
-    error = String(e);
+    error = e instanceof Error ? e.message : String(e);
   }
   const p = state.player.player;
   const pointsFor = (source: Draft['rows'][number]['source']) =>
@@ -399,7 +429,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
         r.source === source && (
           <Points
             key={r.label}
-            label={r.label}
+            label={t(r.label)}
             values={r.values}
             left={total(start.rows[i].values) - total(r.values)}
             onChange={(values) =>
@@ -415,10 +445,19 @@ const EditorContents: ModOptionsFC = ({ api }) => {
   const forgings = forge && forge.count > 0 && (
     <fieldset>
       <legend>
-        Forgings · Choose {forge.count}
-        {opening?.open
-          ? ' and awaken ' + start.bt.greaterMeridianOpening?.count
-          : ''}
+        {t('Forgings', {}, 'respec')} ·{' '}
+        {t('Choose {count}', { count: forge.count }, 'respec')}
+        {opening?.open && (
+          <>
+            {' '}
+            ·{' '}
+            {t(
+              'Awaken {count}',
+              { count: start.bt.greaterMeridianOpening?.count ?? 0 },
+              'respec',
+            )}
+          </>
+        )}
       </legend>
       {stats.map((k) => (
         <div
@@ -436,11 +475,11 @@ const EditorContents: ModOptionsFC = ({ api }) => {
               checked={forge.forgedStats[k]}
               onChange={() => toggle(k)}
             />
-            {exportsForGame().gameData.physicalStatToName[k]}
+            {t(physicalStatToName[k], {}, 'physicalStat')}
           </label>
           {opening?.open && forge.forgedStats[k] && (
             <Select
-              label="Path"
+              label={t('Path', {}, 'respec')}
               value={opening.opened[k] ?? ''}
               choices={['', ...paths(k)]}
               onChange={(v) => awaken(k, v)}
@@ -453,7 +492,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
   const artChoice = art && (
     <Select
       key="qiCondensation"
-      label="Condensation art"
+      label={t('Condensation art', {}, 'respec')}
       value={art.name}
       onChange={(name) => {
         const next = arts().find((a) => a.name === name);
@@ -487,7 +526,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
     return choices.length > 1 ? (
       <Select
         key={realm}
-        label={title(realm.replace(/([A-Z])/g, ' $1'))}
+        label={t(title(realm.replace(/([A-Z])/g, ' $1')))}
         value={prior.name}
         choices={choices}
         onChange={(name) => choose(realm, name)}
@@ -504,7 +543,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
     ) : null;
   const aspect = life?.worldAspectId && (
     <Select
-      label="World aspect"
+      label={t('World aspect', {}, 'respec')}
       value={life.worldAspectId}
       choices={mainAspects.map((a) => a.id)}
       onChange={(worldAspectId) =>
@@ -518,11 +557,11 @@ const EditorContents: ModOptionsFC = ({ api }) => {
   const hasBreakthroughs =
     forgings || majorChoices.some(Boolean) || aspect || hasMinor;
   const breakthroughHint = [
-    forgings && 'Forgings',
-    opening?.open && 'awakenings',
-    majorChoices.some(Boolean) && 'realm choices',
-    aspect && 'world aspect',
-    hasMinor && 'minor stats',
+    forgings && t('Forgings', {}, 'respec'),
+    opening?.open && t('Awakenings', {}, 'respec'),
+    majorChoices.some(Boolean) && t('Realm choices', {}, 'respec'),
+    aspect && t('World aspect', {}, 'respec'),
+    hasMinor && t('Minor stats', {}, 'respec'),
   ]
     .filter(Boolean)
     .join(', ');
@@ -560,31 +599,45 @@ const EditorContents: ModOptionsFC = ({ api }) => {
  `}</style>
       <div className="rc-fields">
         <h3>
-          Respec {p.forename} {p.surname}
+          {t('Respec')} {p.forename} {p.surname}
         </h3>
         <Section
-          heading="Background"
-          hint="Starting stats, childhood and treasure"
+          heading={t('Background', {}, 'respec')}
+          hint={t('Starting stats, childhood and treasure', {}, 'respec')}
         >
           <p>
-            Use the minus button to free points, then spend them with the plus
-            button.
+            {t(
+              'Use the minus button to free points, then spend them with the plus button.',
+              {},
+              'respec',
+            )}
           </p>
           {start.estimated && base && (
             <p>
-              Starting stats are estimated from your birth and current totals.
+              {t(
+                'Starting stats are estimated from your birth and current totals.',
+                {},
+                'respec',
+              )}
             </p>
           )}
           {!base && (
             <p>
-              The original point buy could not be verified. Starting stats are
-              preserved.
+              {t(
+                'The original point buy could not be verified. Starting stats are preserved.',
+                {},
+                'respec',
+              )}
             </p>
           )}
           {base && start.birth && (
             <Points
               base
-              label={'Starting stats · ' + getStatBirthBackground(base).name}
+              label={
+                t('Starting stats', {}, 'respec') +
+                ' · ' +
+                t(getStatBirthBackground(base).name)
+              }
               values={base}
               left={remainingStatPoints(base)}
               onChange={(base) => update({ base })}
@@ -592,7 +645,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
           )}
           {child && (
             <Select
-              label="Childhood"
+              label={t('Childhood', {}, 'respec')}
               value={child.name}
               choices={game.gameData.backgrounds.child.map((b) => b.name)}
               onChange={(name) =>
@@ -606,7 +659,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
           )}
           {draft.treasure && (
             <Select
-              label="Starting treasure"
+              label={t('Starting treasure', {}, 'respec')}
               value={draft.treasure.name}
               choices={game.gameData.startingTreasures.map((t) => t.name)}
               onChange={(name) =>
@@ -620,56 +673,76 @@ const EditorContents: ModOptionsFC = ({ api }) => {
           )}
         </Section>
         {hasBreakthroughs && (
-          <Section heading="Breakthroughs" hint={title(breakthroughHint)}>
+          <Section
+            heading={t('Breakthroughs', {}, 'respec')}
+            hint={breakthroughHint}
+          >
             {forgings}
             {majorChoices}
             {aspect}
             {hasMinor && start.estimatedSplit && (
               <p>
-                The original allocation of minor breakthrough points is
-                estimated.
+                {t(
+                  'The original allocation of minor breakthrough points is estimated.',
+                  {},
+                  'respec',
+                )}
               </p>
             )}
             {pointsFor('minor')}
           </Section>
         )}
         {pillar && (
-          <Section heading="Pillar" hint="Tiles, shards and saved layouts">
+          <Section
+            heading={t('Pillar', {}, 'respec')}
+            hint={t('Tiles, shards and saved layouts', {}, 'respec')}
+          >
             {pillar}
           </Section>
         )}
         {hasPills && (
           <Section
-            heading="Pills"
+            heading={t('Pills', {}, 'respec')}
             hint={
               hasOrb
-                ? 'Stat pills and choice orbs'
-                : 'Reassign consumed stat pills'
+                ? t('Stat pills and choice orbs', {}, 'respec')
+                : t('Reassign consumed stat pills', {}, 'respec')
             }
           >
             <p>
-              Move points within each group. Your lifetime pill counts stay the
-              same.
+              {t(
+                'Move points within each group. Your lifetime pill counts stay the same.',
+                {},
+                'respec',
+              )}
             </p>
             {pointsFor('pill')}
             {hasOrb && start.estimatedSplit && (
-              <p>The original allocation of orb points is estimated.</p>
+              <p>
+                {t(
+                  'The original allocation of orb points is estimated.',
+                  {},
+                  'respec',
+                )}
+              </p>
             )}
             {pointsFor('orb')}
           </Section>
         )}
-        {start.unassigned && <p>Unmatched points stay where they are.</p>}
+        {start.unassigned && (
+          <p>{t('Unmatched points stay where they are.', {}, 'respec')}</p>
+        )}
       </div>
       <footer>
         {result && (
           <>
             <div style={{ marginBottom: 6, color: '#eac17b' }}>
-              Current → Proposed
+              {t('Current → Proposed', {}, 'respec')}
             </div>
             <div className="rc-grid">
               {stats.map((k) => (
                 <div key={k}>
-                  {exportsForGame().gameData.physicalStatToName[k]}
+                  {t(physicalStatToName[k], {}, 'physicalStat')}
                   <br />
                   {p.physicalStats[k]} →{' '}
                   <strong>{result.player.physicalStats[k]}</strong>
@@ -696,7 +769,7 @@ const EditorContents: ModOptionsFC = ({ api }) => {
               say('');
             }}
           >
-            Reset changes
+            {t('Reset changes', {}, 'respec')}
           </Button>
           <Button
             disabled={!result || !!result.errors.length || draft === start}
@@ -706,11 +779,11 @@ const EditorContents: ModOptionsFC = ({ api }) => {
                 apply(api, state, result);
                 finish(true);
               } catch (e) {
-                say(String(e));
+                say(e instanceof Error ? e.message : String(e));
               }
             }}
           >
-            Rebuild character
+            {t('Rebuild character', {}, 'respec')}
           </Button>
         </div>
       </footer>

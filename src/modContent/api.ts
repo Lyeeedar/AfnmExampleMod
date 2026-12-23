@@ -4,8 +4,6 @@ import type {
   ModOptionsFC,
   PlayerEntity,
   PhysicalStatistic,
-  Realm,
-  RealmProgress,
   WorldAspect,
   Background,
   Breakthrough,
@@ -26,10 +24,6 @@ export function supported(api: ModAPI): api is ModAPI & {
     ) => void;
   };
   gameData: {
-    physicalStatistics: readonly PhysicalStatistic[];
-    physicalStatToName: Readonly<Record<PhysicalStatistic, string>>;
-    realms: readonly Realm[];
-    realmProgress: readonly RealmProgress[];
     initialStartingStats: PlayerEntity['physicalStats'];
     statBirthBackgrounds: readonly Pick<Background, 'name' | 'description'>[];
     majorWorldAspects: readonly WorldAspect[];
