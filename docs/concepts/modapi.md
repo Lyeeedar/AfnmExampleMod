@@ -512,10 +512,12 @@ api.actions.removeModData('myMod', 'customNPC_affinity');
 ### Mod Settings UI
 
 ```typescript
-window.modAPI.actions.registerOptionsUI(component: ModOptionsFC)
+window.modAPI.actions.registerOptionsUI(component: ModOptionsFC, options?: { saveOnly?: boolean })
 ```
 
 Register a React settings component for your mod in the game's mod-loading dialog. This is the preferred home for cross-save configuration such as toggles, sliders, and mode selectors.
+
+By default, the panel is available even before a save is loaded. If your component reads the current character or inventory, use `window.modAPI.actions.registerOptionsUI(MyModOptions, { saveOnly: true })` to hide it outside a loaded game. This controls visibility only. Global flags still apply across saves.
 
 Global flags are numeric, so store booleans as `0` / `1` and normalize any legacy values yourself.
 
@@ -1066,6 +1068,25 @@ window.modAPI.hooks.onReduxActionPayload((actionType, payload) => {
 ## Utility Functions
 
 Helper functions through `window.modAPI.utils`:
+
+### Preview starting stats
+
+For a character creation preview, start with `window.modAPI.gameData.initialStartingStats`. Pass the current allocation to `adjustStartingStat` with `1` to raise a stat or `-1` to lower it. Keep the returned allocation. A change outside the 8 to 15 range or over budget returns the original stats.
+
+```typescript
+const { gameData, utils } = window.modAPI;
+const stats = utils.adjustStartingStat(gameData.initialStartingStats, 'flesh', 1);
+const pointsLeft = utils.remainingStatPoints(stats);
+const background = utils.getStatBirthBackground(stats);
+```
+
+Raising flesh from 8 to 9 leaves 29 points. Display `background.name` and `background.description` to preview the birth background for that allocation.
+
+### Check an inventory requirement
+
+To preview whether a player can hand in an item, use `window.modAPI.utils.matchesItemDescription(item, description)` for one item or `window.modAPI.utils.countMatchingItemStacks(inventory, description)` for the total quantity across matching stacks. The name must match. Omit corruption and enchantment to accept all variants, or specify a corruption name (`null` for none) or an enchantment kind via `description.enchantment.kind` to narrow the match.
+
+For example, `window.modAPI.utils.countMatchingItemStacks(inventory, { name: 'Spirit Ore' }) >= 3` accepts two Spirit Ore in one stack and one in another. Substitute your item's registered name and required quantity.
 
 ### State Access
 
