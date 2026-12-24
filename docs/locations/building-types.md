@@ -421,6 +421,10 @@ Important: When a guild declares token, every item in its rankShop must declare 
 
 ### Custom Building
 
+To flag a custom building during a festival, register the festival with [addCalendarEvent](../concepts/modapi.md#world-content) and the building with [addBuildingsToLocation](../concepts/modapi.md#modifying-existing-locations). Set `calendarEventName` to the festival's exact name. The notification appears while the event is active at that location and incomplete. The event's `event.location` takes precedence over its top-level `location`.
+
+Use `notificationCondition` to limit the notification without hiding the building. For example, add `calendarEventName: 'Moon Festival'` and `notificationCondition: 'festivalRewardClaimed == 0'` to the shop below to flag it until your event sets that flag to 1. The shop's `condition` still controls visibility.
+
 Fully customizable building with event steps:
 
 ```typescript
