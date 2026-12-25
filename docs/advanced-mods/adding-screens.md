@@ -329,13 +329,40 @@ The main container for your screen content:
   id="my-dialog"           // Required. Unique identifier for this dialog
   title="Dialog Title"
   onClose={() => actions.setScreen('location')}  // Close handler. Omit to disable the close button
-  removePad={false}        // Remove default padding
+  removePad                // Omit to keep default padding
   showBackdrop={true}      // Show darkened backdrop
   width="md"               // Size: 'sm', 'md', or 'lg'. Default 'lg'
 >
   Your content here
 </GameDialog>
 ```
+
+#### Expose an item picker to MCP
+
+Inside your [GameDialog](#gamedialog), mount `screenAPI.components.GameFlowBinding` with `screenAPI.utils.itemSelectionFlow` so MCP can select an item by ID without scrolling. The binding unregisters when it unmounts. Supply one entry per choice with a unique string `id`, the full `item`, a `disabled` flag and the same `select` callback your UI uses. The `select_item` flow rejects missing or disabled choices and runs the first matching entry's callback on commit.
+
+For example, given a reagent item, a `canChoose` flag and your own `chooseReagent` handler, share one choice with a [GameButton](#gamebutton):
+
+```tsx
+const { GameDialog, GameButton, GameFlowBinding } = screenAPI.components;
+const choice = {
+  id: 'reagent',
+  item: reagent,
+  disabled: !canChoose,
+  select: () => chooseReagent(reagent),
+};
+
+return (
+  <GameDialog id="reagent-picker" title="Choose a reagent" onClose={onClose}>
+    <GameFlowBinding flow={() => screenAPI.utils.itemSelectionFlow([choice])} />
+    <GameButton disabled={choice.disabled} onClick={choice.select}>
+      Choose reagent
+    </GameButton>
+  </GameDialog>
+);
+```
+
+For a scrolling picker, pass the full list of choices to the flow, including off-screen variants. `VirtualInventoryGrid` takes `groupedItems` and has no selection callback.
 
 #### GameButton
 
