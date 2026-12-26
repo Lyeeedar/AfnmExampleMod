@@ -73,6 +73,13 @@
   .sprite-row summary { color: #b0b0b8; padding: 0; }
   summary { cursor: pointer; color: #c9b37a; padding: 10px 0; }
   .pack, [data-overrides] fieldset { margin: 14px 0; }
+  [data-rules] fieldset { margin: 12px 0; background: #202025; }
+  [data-rules] .card-head { gap: 6px; flex-wrap: wrap; }
+  [data-rules] .card-head button { font-size: .8rem; padding: 5px 9px; }
+  [data-rules] .card-head b { margin-right: auto; font-size: .85rem; }
+  [data-rules] .fields label { min-width: 0; }
+  [data-rules] .fields label:last-child { flex-grow: 2; }
+  [data-rules] label[hidden] { display: none; }
   [data-variants] .pack { border-left: 2px solid #555; padding-left: 12px; }
   fieldset { min-width: 0; }
   @media (max-width: 580px) {
@@ -105,6 +112,8 @@
   <p class="hint">Images are centered with transparent padding and saved as WebP (PNG fallback). Portraits and player idle images are 1536 × 1536. All other images are 1024 × 1024. Animated files use a single frame.</p>
   <datalist id="npc-names"></datalist>
   <datalist id="lifeform-names"></datalist>
+  <datalist id="technique-names"></datalist>
+  <datalist id="effect-names"></datalist>
   <div class="fields" id="add-controls">
     <button id="add-sprite" type="button" class="secondary">+ Player sprite</button>
     <button id="add-npc" type="button" class="secondary">+ NPC art</button>
@@ -396,6 +405,342 @@ const FORMS = ["Bloodfa","Boomju","Chainzhen","Dreamhuan","Dremobane","Dunweav",
 const WORLD = ["Bloodfa","Boomju","Chainzhen","Dremobane","Dunweav","Forglin","Hexemo","Jinfinit","Jingwal","Kingxue","Knowei","Mengbrek","Miryan","Nurath","Peakling","Poshiel","Ruisha","Sagchao","Silfray","Splitgui","Starwen","Steadcheng","Stormchal","Tidling","Xidrai","Zhenecho","Zhenward"];
 const SPEECH = ["afraid","angry","blushing","bowing","examining","flushed","hushing","laughing","offering","pointing","sad","sensuous","serious","shouting","shrugging","smiling","smug","startled","stern","thoughtful","weary","worried"];
 
+// Technique and effect suggestions are embedded so the creator stays a single HTML file.
+// Display names from techniqueMap, paired with their stable IDs when different.
+const TECHNIQUES = [
+  "Abundant Dew", "Accelerate Fate", "Accelerating Weave", "Activate Aegis", "Activate Apex Focus",
+  "Activate Celestial Empowerment", "Activate Convergence Ward", "Activate Inscribed Power",
+  "Activate Momentum", "Activate Resonance", "Activate Resonant Warding", "Activate Sanguine Flow",
+  "Adamant Pulse", "Advancing Fist", "Afflicting Strike", "Alchemical Burst", "Alchemical Synthesis",
+  "Alchemist's Renewal", "All-Out Attack", "Allied Formation", "Amassing Compost", "Anchor Echoes",
+  "Anchored Light", "Annihilation of All Things", "Apply Convergence Mark", "Archon's Sacrifice",
+  "Armour Up", "Array Blast", "Array Restoration", "Array Strike", "Array Ward", "Arsenal Pruning",
+  "Arterial Ejection", "Ashen Burst", "Astral Convergence", "Astral Inscription",
+  ["Attuned Winds","Attunded Winds"], "Backstep", "Baihu Stance", "Ball Lightning", "Barrier Fury",
+  "Bind Dreams", "Binding Strike", "Bitter Cold", ["Black Covenant","Shed Shadow"], "Blazing Resurgence",
+  "Bleeding Mark", ["Blinding Charge","Aggressive Advance"], "Blinding Distortion", "Blood Bolt",
+  "Blood Font", "Blood for Ink", "Blood Infused Fist", "Blood Moon", "Blood Pulse", "Blood Reclamation",
+  "Blood to Steel", "Bloodroot Bloom", "Bloody Amplification", "Bloody End", "Bloody Wave", "Bloom Seed",
+  "Bolstering Shield", "Bottled Storm", "Breath of Power", "Building Momentum", "Building Storm",
+  "Bulwark Overflow", "Bulwark Strike", "Calcification", "Call Meteor", "Cascade Barrier",
+  "Cascade Crescendo", "Cascade Echo", "Cascade Protocol", "Cascade Strike", "Cascading Doom",
+  "Cascading Strike", "Cascading Torrent", "Cascading Walls", "Cascading Ward", "Celadon Mantle",
+  "Celestial Alignment", "Celestial Magnification", "Celestial Reservoir", "Celestial Rod",
+  "Celestial Strike", "Celestial Ward", "Charged Mist", "Chilling Radiance", "Chilling Shroud",
+  "Choking Fog", "Citadel Strike", "Citadel's Shield", "Cleanse Blood", "Clotted Barrier", "Coalesce",
+  "Combat Meditation", "Concentrate Force", "Conduit Guard", "Conflagration", "Congeal",
+  "Congealed Barricade", "Conjure Reflection", "Consolidate Foundations", "Construct Synergization",
+  "Consume Corruption", "Consuming Radiance", "Contingency Bulwark", "Controlled Tempest",
+  "Corroding Shroud", "Corrupt Excess", "Corrupt Inscriptions", "Corrupt Regeneration",
+  "Corrupted Repulsion", "Corruption Wave", "Cosmic Vine", "Crackling Shield", "Crane Stance",
+  "Crashing Mountain", "Create Weakpoint", "Creeping Frost", "Crimson Amplification", "Crimson Mastery",
+  "Crimson Perfection", "Crimson Sacrifice", "Crimson Safeguard", "Crimson Stroke", "Cross-pollination",
+  "Crushing Downpour", "Crushing Undergrowth", "Crystal Form", "Crystal Sight", "Crystalline Layering",
+  "Crystalline Rebirth", "Curse Convergence", "Curse of Frailty", "Cyclone Arsenal", "Dark Bargain",
+  "Dark Resonance", "Dart Spray", "Dawnflash", "Dawning Rage", "Dayspring", "Deadly Pulse",
+  "Deadly Revolution", "Debilitating Spores", "Decaying Seeds", "Deepen Shadows", "Deepened Dreams",
+  "Defensive Conversion", "Defensive Shards", "Deluge", "Dense Mist", "Depraved Culmination",
+  "Descending Lotus", "Descending Star", "Descent into Madness", "Designate Source", "Desperate Flame",
+  "Detonate Reservoir", "Detonation Ward", "Devoted Shield", "Devouring Mantle", "Devouring Shadow",
+  ["Discombobulate","Martial Daze"], "Doom Flood", "Doom Resonance", "Doom Siphon", "Doom Surge",
+  "Draconic Vengeance", "Dragon Infusion", "Dragon's Hibernation", "Dream Crush", "Dream Rebirth",
+  "Drenching Downpour", "Drops of Calamity", "Dual Resonance", "Echo Amplification",
+  "Echo Intensification", "Echo of Fate", "Echoing Cascade", "Echoing Dreams", "Echoing Nightmare",
+  "Echoing Torrent", "Eclipse Garden", "Ecliptic Annihilation", "Ecliptic Blast", "Ecstatic Rush",
+  "Efficient Repurposing", "Elixir Confluence", "Emboldening Shroud", "Embrace Suffering", "Empower Array",
+  "Empower Cascade", "Empowered Blade Stance", "Empowered Calligraphy", "Enchant Edge", "Endless Dark",
+  "Endless Shattering", "Enduring Fertilisation", "Energy Resonance", "Enforce Repulsion",
+  "Engorged Bastion", ["Entangling Strike","Guarding Strike"], "Entangling Weave", "Enveloping Shield",
+  "Escalating Nightmare", "Essence Siphon", "Eternal Blast", "Eternal Cinders", "Eternal Fortress",
+  "Eternal Garden", "Eternal Heavens", ["Evasive Fist","Evasive Strike"], "Evergrowth Meadow",
+  "Expose Fate", "Exsanguinate", "Failsafe Protocol", "Fate Aegis", "Fate's Reverberation",
+  "Fated Retribution", "Feed the Flame", "Feilian Stance", "Firmament Cleanse",
+  ["Flame Surge","Flame Infusion"], "Flame's Path", "Flash Storm", "Flashing Footwork", "Fleeting Shield",
+  "Flicker Fist", "Flood Surge", "Floral Explosion", "Flourishing Assault", "Flow State",
+  "Flowering Spores", "Flowering Surge", "Focus Blast", "Focus Energy", "Focused Honing", "Focused Mind",
+  "Focused Refraction", "Focused Will", "Forge Animated Telescope", "Forge Berserk Drone",
+  "Forge Blood Blade", "Forge Celestial Hexahedron", "Forge Dancing Axe", "Forge Dancing Chain Whip",
+  "Forge Dancing Dagger", "Forge Dancing Fatecleaver", "Forge Dancing Kukri", "Forge Dancing Spear",
+  "Forge Dancing Sword", "Forge Destiny", ["Forge Fragment Cannon","Forge Shard Cannon"], "Forge Grinder",
+  "Forge Lightning Rod", "Forge Myriad Blade", "Forge Reinforcement Orb", "Forge Scrap Collector",
+  "Forge Shavings", "Forge Unraveling", "Forge Unstable Automaton", "Forge Unstable Blademaster",
+  "Forge Unstable Commander", "Forge Unstable Guardian", "Forge Unstable Ripper",
+  "Forge Unstable Weaponlord", "Fork Cascade", "Forking Bolt", "Formation Flurry",
+  "Formation: Blood Sigil", "Formation: Blossom Sigil", "Formation: Celestial Sigil",
+  "Formation: Cloud Sigil", "Formation: Fist Sigil", "Formation: Weapon Sigil", "Fortified Marrow",
+  "Fortify Dreams", "Fortify the Cascade", "Fortifying Array", "Fortifying Stance", "Fortress Dreams",
+  "Fortress Stance", "Foundational Impact", "Fracture Injection", "Fracturing Hammer", "Fragmented Burst",
+  "Fragrant Multiplication", "Frantic Fortification", "Frozen Stars", "Frozen Storm", "Fuel the Wrath",
+  "Fulfill Prophecy", "Fulguration", "Fungal Blight", "Fungal Deathbloom", "Fungal Heart",
+  "Fungal Mycelium", "Fungal Parasite", "Fungal Vinelash", "Gale Cutter", "Gale Shroud",
+  "Garden's Reckoning", "Gate of a Thousand Blades", "Gather Clouds", "Gathering Doom",
+  "Glacial Core Seal", "Golden Bond", ["Golden Form","Perfect Dodge"], "Golden Se Infusion",
+  "Golden Tiger Strike", "Golden Transmutation", "Greedy Siphon", "Grief's Balm", "Guardian Star",
+  "Hammer Anvil", "Hammer Foe", "Hardy Resurgence", "Harmonic Alignment", "Harmonic Annihilation",
+  "Harmonic Attunement", "Harmonic Pulse", "Headwind", "Healing Swarm", "Heartbeat Echo",
+  "Heartblood Blast", "Heartblood Strike", "Heaven-Piercing Rods", "Heavenly Blast",
+  "Heavenly Enhancement", "Heavenly Rejection", "Heavens Rule the Skies", "Hemophage",
+  "Hemorrhagic Overload", "Herald's Ward", "Hex Transmutation", "Howling Shroud", "Howling Wall",
+  "Hurricane Fury", "Icicle Spray", "Ignite Furnace", "Ignition", "Immortal Amplification",
+  "Immortal Body", "Impact Driver", "Induce The Flame", "Infested Strike", "Infinite Recursion",
+  "Infinite Reflection", "Infuse Flora", "Ink Binding", "Inscribe Apotheosis Deathmark",
+  "Inscribe Apotheosis Strike", "Inscribe Apotheosis Ward", "Inscribe Array", "Inscribe Cascade Warding",
+  "Inscribe Echo", "Inscribe Forbidden Rend", "Inscribe Forbidden Rot", "Inscribe Forbidden Strike",
+  "Inscribe Forbidden Ward", "Inscribe Fortify", "Inscribe Hex", "Inscribe Mend", "Inscribe Strike",
+  "Inscribe Tainted Script", "Inscribe Ward", "Inscription Amplification", "Inscription Echo",
+  "Intensify Light", "Internal Focus", "Invocation of Gore", "Invoke Array", "Invoke Inscriptions",
+  "Invoke Order", "Invoke Resonance", "Invoke Sacrifice", "Iron Composure", "Iron Rose", "Iron Vow",
+  "Ironclad Garden", "Isolation Space", "Jadebane Corruption", "Justified Arrogance", "Karmic Reprise",
+  "Last Blood Lance", "Life Force Ignition", "Life from Decay", "Life Saving Talisman", "Lifeblood Nova",
+  "Lightning Palm", "Lightning Strike", "Lingering Cascade", "Lingering Spirit Dew", "Link Combo",
+  "Linking Meridians", "Living Metal Shell", "Living Nightmare", "Longma Stance", "Lucid Strike",
+  "Lunar Chill", "Lunar Rebuke", "Lunar Regalia", "Lunar Shift", "Magnetic Alignment",
+  "Magnetic Repulsion", "Manifest Doom", "Mantis Infusion", "Marrow Sacrifice", "Marrow Tally",
+  "Mastercrafters Intuition", "Megavolt", "Meridian Wounding", "Meteor Kick", "Midday Rejuvenation",
+  "Mirror Mastery", "Mirrored Depths", "Mist-wreathed Form", "Mistforge", "Molten Doom", "Monsoon Blight",
+  "Monsoon Rupture", "Moon Beam", "Moon Blast", "Moon Strike", "Moonrise", "Moonveil", "Mournful Ward",
+  "Myriad Genesis", "Necrotic Spores", ["Night-time Fury","Nightime Fury"], "Nightfall",
+  "Nightmare Endurance", "Nightmare Proliferation", "Nightmare Resilience", "Orbiting Ward",
+  "Overload Core", "Ozone Exudation", "Pain into Protection", "Palm Blast", "Perfect Preparation",
+  "Petal Cascade", "Phantasmal Accumulation", "Phantasmal Echo", "Phantom Anchor", "Phantom Script",
+  "Phoenix Infusion", "Pinpoint Detonation", "Plant Corpsebloom", "Plant Heavenbloom", "Plant Ironthorn",
+  "Plant Martyr Lily", "Plant Thornspitter", "Polarizing Catalyst", "Primed Cataclysm", "Prismatic Chain",
+  "Prismatic Gathering", "Profane Aegis", "Profane Barrage", "Profane Enhancement", "Profane Exchange",
+  "Profane Mending", "Profane Resonance", "Profane Soulspark", "Profane Stability", "Profane Vitality",
+  "Prophesy Ruin", "Prophesy Unraveling", "Prophetic Resilience", "Prune the Rot", "Puppet Polarization",
+  "Puppet Pressure", "Puppet Salvage", "Qi Block", "Qi Focus", "Qi Hardening", "Qi Punch", "Qi Recovery",
+  "Quickstep", "Radiant Rose", "Raging Derecho", "Raging Rampart", "Raise Bastion", "Rapid Clotting",
+  "Razor Rose", "Reactive Stance", "Read the Omens", "Reality Splitter", "Reciprocal Circulation",
+  "Refined Deflection", "Reflected Transcendence", "Reflective Barrier", "Reflective Curse",
+  "Reflective Reforging", "Reforge the Fallen", "Refracted Brilliance", "Refusal to Fall",
+  "Regenerative Metal", "Reinforce Weaponry", "Reinforce Weave", "Rending Claw", "Repair Puppets",
+  "Replicate Materials", "Resonant Fury", "Resonant Strike", "Resonant Ward", "Resurrection Mark",
+  "Retreating Flash", "Reutilise Vials", "Ripple Fist", "Rippling Uppercut", "Rising Gale",
+  "Ritual of Deflection", "Ritual of Destruction", "Ritual of Evisceration", "Ritual of Regeneration",
+  "Ritual of Wounding", "Ritualistic Amplification", "Role Assignment", "Rotation Of The Earth",
+  "Rotation Of The Heavens", "Ruinous Insight", "Runed Enhancement", "Sacrificial Throw",
+  "Sacrificial Ward", "Sage's Longevity", "Sanguine Amplification", "Sanguine Overflow",
+  "Sanguine Restoration", "Sanguine Wrath", "Scarlet Engorgement", "Scatter Blossoms",
+  ["Seal Meridian (1st)","Seal Meridian"], ["Seal Meridian (2nd)","Disrupt Dantian"],
+  ["Seal Meridian (3rd)","Expose Meridian"], "Seal the Deluge", "Searing Lance", "Searing Truth",
+  "Second Spring", "Seed Cycle", "Seed Fragrant Rose", "Seed Iron Rose", "Seed Radiant Rose",
+  "Seed Rampant Rose", "Seed Razor Rose", "Seed Toxic Rose", "Seeping Murk", "Selfless Offering",
+  "Sentinel's Rebuke", "Serrated Transmutation", "Settle The Ash", ["Shadow Endowment","Shadow Infusion"],
+  "Shadow Sacrifice", "Shared Joy", "Shared Spark", "Shared Suffering", "Shatter Blast",
+  "Shatter the Bound", "Shattered Dreams", "Shield Reinforcer", "Shielding Sunlight", "Shimmering Shell",
+  "Shock Surge", "Shocking Residue", "Shroomgrowth", "Shroud Position", "Sixfold Resonance Stance",
+  "Skeletal Reinforcement", "Slipstream", "Solar Armour", "Solar Flare", "Solar Storm Array",
+  "Soothing Mist", "Soothing Moonlight", "Soulbonded Guardian", "Soulweave", "Sovereign Rose",
+  "Spatial Rend", "Spectral Amplification", "Spectral Decree", "Spectral Designs", "Spectral Invocation",
+  "Spectral Surge", "Spectral Wand", "Spin Thread", "Spinning Kick", "Spiral of Suffering",
+  "Splinter Bore", "Spore Propagation", "Sporeflood", "Spreading Dread", "Stabilise Infusions",
+  "Stabilise Stances", "Starshatter Palm", "Static Charge", "Steadfast Barrier", "Steadying Breath",
+  "Stellar Attunement", "Storm Ascension", "Storm Genesis", "Storm of Steel", "Storm Seed",
+  "Storm Surge Generator", "Storm Tiger's Roar", "Storm's Assault", "Stormforged Requiem", "Stormfront",
+  "Strike Scar", "Suffering's Echo", "Sun Blast", "Sun Strike", ["Sunlit Overgrowth","Sunlight Infusion"],
+  "Sunrise", "Supercell Cyclone", "Suppressing Gale", "Surging Corruption", "Surging Fist",
+  "Sustained Plantation", "Symbiotic Growth", "Symbiotic Infestation", "Symbiotic Parasite", "Tailwind",
+  "Tainted Eruption", "Tainted Shield", "Tangled Threads", "Taowu Stance", "Temper Fate",
+  "Tempered Arsenal", ["Temporal Amplification","Scarlet Amplification"],
+  ["Ten Thousand Ripples","True Ripple Stance"], "Terminal Impact",
+  ["The World-Devouring Shadow","Black Undertow"], "Thorn Shot", "Thousand Splinters", "Thunder Clap",
+  "Thunder in a Dewdrop", "Thunderblossom Cascade", "Tiger Infusion", "Tighten Grip", "Tighten the Loop",
+  "Tornado Kick", "Torrent Threshold", "Torrent's Wrath", "Torrential Cascade", "Total Recall",
+  "Toxic Expulsion", "Toxic Petaledge", "Toxic Rose", "Transcendent Ascension", "Transcendent Blast",
+  ["Transcendent Focus","Transcend Focus"], "Transfer Pain", "Transfusion", "Tribulation Bolt",
+  "Trifold Transmutation", "Triune Pillar", ["True Strike","Target Pressurepoint"], "Turtle Infusion",
+  "Twilight Flare", "Twin Pulse", "Twisting Heavens", "Umbral Reprieve", "Unbroken Radiance",
+  "Undying Thorns", "Universal Amplification", "Unknown Technique", "Unleash Arsenal", "Unleash Omens",
+  "Unravel All", "Unveil Horror", "Unveil the Skies", "Vengeful Resilience", "Venomous Germination",
+  "Verdant Surge", "Versatile Blood", "Vicious Bloom", "Vigilant Ward", "Visceral Fury",
+  "Visualise Reckoning", "Visualise Success", "Visualise Victory", "Vital Amplification", "Vital Harmony",
+  "Vital Mist", "Volatile Coalescence", "Vorpal Flux", "Wait", "Waning Revolt", "Warding Dreams",
+  "Warding Glyph", "Weave Binding Thread", "Weave Dreams", "Weave Fate", "Weave Nightmare",
+  "Weave Rending Thread", "Weave Severing Thread", "Weave Torment", "Weave Weakening Thread",
+  "Wind Cutter", "Wind Wall", "Wisdom of Ages", "Withering Rose", "Wound Gathering", "Woven Resilience",
+  "Woven Shield", "Wrathful Strike", "Zenith Pagoda", "Zephyr Ward",
+];
+// Labels and keys from getTechniqueEffectFilters.
+const EFFECTS = {
+  "Does damage": "effect:damage",
+  "Grants Barrier": "effect:barrier",
+  "Grants buff": "effect:buff",
+  "Grants Temporary Health": "effect:temporaryHealth",
+  "Heals": "effect:heal",
+  "Inflicts affliction": "effect:affliction",
+  "Converts Forbidden Strike Inscription to Apotheosis Strike Inscription": "converts:Forbidden Strike Inscription:Apotheosis Strike Inscription",
+  "Converts Forbidden Strike Inscription to Forbidden Rot Inscription": "converts:Forbidden Strike Inscription:Forbidden Rot Inscription",
+  "Converts Forbidden Ward Inscription to Apotheosis Ward Inscription": "converts:Forbidden Ward Inscription:Apotheosis Ward Inscription",
+  "Converts Hex Inscription to Forbidden Hex Inscription": "converts:Hex Inscription:Forbidden Hex Inscription",
+  "Converts Moonlight to Eternal Moonlight": "converts:Moonlight:Eternal Moonlight",
+  "Converts Moonlight to Sunlight": "converts:Moonlight:Sunlight",
+  "Converts Razor Blossom to Toxic Blossom": "converts:Razor Blossom:Toxic Blossom",
+  "Converts Refracted Light to Mirrored": "converts:Refracted Light:Mirrored",
+  "Converts Strike Inscription to Forbidden Hex Inscription": "converts:Strike Inscription:Forbidden Hex Inscription",
+  "Converts Strike Inscription to Forbidden Strike Inscription": "converts:Strike Inscription:Forbidden Strike Inscription",
+  "Converts Sunlight to Eternal Sunlight": "converts:Sunlight:Eternal Sunlight",
+  "Converts Sunlight to Moonlight": "converts:Sunlight:Moonlight",
+  "Converts Ward Inscription to Forbidden Hex Inscription": "converts:Ward Inscription:Forbidden Hex Inscription",
+  "Converts Ward Inscription to Forbidden Ward Inscription": "converts:Ward Inscription:Forbidden Ward Inscription",
+  "Requires Array Cascade": "requires:Array Cascade",
+  "Requires Ash Mantle": "requires:Ash Mantle",
+  "Requires Blinding Charge": "requires:Blinding Charge",
+  "Requires Blood Corruption": "requires:Blood Corruption",
+  "Requires Citadel": "requires:Citadel",
+  "Requires Consolidated Growth": "requires:Consolidated Growth",
+  "Requires Deadly Focus": "requires:Deadly Focus",
+  "Requires Fragrant Blossom": "requires:Fragrant Blossom",
+  "Requires Jade Array": "requires:Jade Array",
+  "Requires Lunar Attunement": "requires:Lunar Attunement",
+  "Requires Magnetized Metal": "requires:Magnetized Metal",
+  "Requires Merged Flame": "requires:Merged Flame",
+  "Requires Metal Shard": "requires:Metal Shard",
+  "Requires Momentum": "requires:Momentum",
+  "Requires Moonlight": "requires:Moonlight",
+  "Requires Rot": "requires:Rot",
+  "Requires Solar Attunement": "requires:Solar Attunement",
+  "Requires Spectral Strike Inscription": "requires:Spectral Strike Inscription",
+  "Requires Sunlight": "requires:Sunlight",
+  "Requires Thunder": "requires:Thunder",
+  "Requires Transcendence": "requires:Transcendence",
+  "Requires Transcendent Focus": "requires:Transcendent Focus",
+  "Consumes Ash Mantle": "consumes:Ash Mantle",
+  "Consumes Blinding Charge": "consumes:Blinding Charge",
+  "Consumes Blood Corruption": "consumes:Blood Corruption",
+  "Consumes Blood Reinforcement": "consumes:Blood Reinforcement",
+  "Consumes Blood Reservoir": "consumes:Blood Reservoir",
+  "Consumes Celestial Charge": "consumes:Celestial Charge",
+  "Consumes Clouds": "consumes:Clouds",
+  "Consumes Cyclic Corruption": "consumes:Cyclic Corruption",
+  "Consumes Deadly Focus": "consumes:Deadly Focus",
+  "Consumes Dream Layer": "consumes:Dream Layer",
+  "Consumes Empowered Brush": "consumes:Empowered Brush",
+  "Consumes Eternal Moonlight": "consumes:Eternal Moonlight",
+  "Consumes Eternal Sunlight": "consumes:Eternal Sunlight",
+  "Consumes Fatal Flora (Iron)": "consumes:Fatal Flora (Iron)",
+  "Consumes Fatal Flora (Radiant)": "consumes:Fatal Flora (Radiant)",
+  "Consumes Fatal Flora (Razor)": "consumes:Fatal Flora (Razor)",
+  "Consumes Fatal Flora (Sovereign)": "consumes:Fatal Flora (Sovereign)",
+  "Consumes Fatal Flora (Toxic)": "consumes:Fatal Flora (Toxic)",
+  "Consumes Fatal Flora (Withering)": "consumes:Fatal Flora (Withering)",
+  "Consumes Flow": "consumes:Flow",
+  "Consumes Fragrant Blossom": "consumes:Fragrant Blossom",
+  "Consumes Fulfilled Omen": "consumes:Fulfilled Omen",
+  "Consumes Iron Blossom": "consumes:Iron Blossom",
+  "Consumes Jadebane Weakness": "consumes:Jadebane Weakness",
+  "Consumes Linked Meridians Buff": "consumes:Linked Meridians Buff",
+  "Consumes Magnetized Metal": "consumes:Magnetized Metal",
+  "Consumes Merged Flame": "consumes:Merged Flame",
+  "Consumes Meridian Sensing": "consumes:Meridian Sensing",
+  "Consumes Metal Shard": "consumes:Metal Shard",
+  "Consumes Mirror Mastery": "consumes:Mirror Mastery",
+  "Consumes Mirrored": "consumes:Mirrored",
+  "Consumes Moonlight": "consumes:Moonlight",
+  "Consumes Profane Aegis": "consumes:Profane Aegis",
+  "Consumes Profane Barrage": "consumes:Profane Barrage",
+  "Consumes Profane Enhancement": "consumes:Profane Enhancement",
+  "Consumes Profane Exchange": "consumes:Profane Exchange",
+  "Consumes Profane Resonance": "consumes:Profane Resonance",
+  "Consumes Profane Soulspark": "consumes:Profane Soulspark",
+  "Consumes Profane Stability": "consumes:Profane Stability",
+  "Consumes Profane Vitality": "consumes:Profane Vitality",
+  "Consumes Qi Droplets": "consumes:Qi Droplets",
+  "Consumes Qi Vial": "consumes:Qi Vial",
+  "Consumes Rampaging Energies": "consumes:Rampaging Energies",
+  "Consumes Refracted Light": "consumes:Refracted Light",
+  "Consumes Role: Attacker": "consumes:Role: Attacker",
+  "Consumes Role: Defender": "consumes:Role: Defender",
+  "Consumes Rot": "consumes:Rot",
+  "Consumes Scars": "consumes:Scars",
+  "Consumes Shadow Sickness": "consumes:Shadow Sickness",
+  "Consumes Spectral Strike Inscription": "consumes:Spectral Strike Inscription",
+  "Consumes Spectral Ward Inscription": "consumes:Spectral Ward Inscription",
+  "Consumes Spinning Kick": "consumes:Spinning Kick",
+  "Consumes Strike Inscription": "consumes:Strike Inscription",
+  "Consumes Sunlight": "consumes:Sunlight",
+  "Gains Apotheosis Strike Inscription": "gains:Apotheosis Strike Inscription",
+  "Gains Apotheosis Ward Inscription": "gains:Apotheosis Ward Inscription",
+  "Gains Array Discharge": "gains:Array Discharge",
+  "Gains Ash Mantle": "gains:Ash Mantle",
+  "Gains Blinding Charge": "gains:Blinding Charge",
+  "Gains Blizzard": "gains:Blizzard",
+  "Gains Blood Corruption": "gains:Blood Corruption",
+  "Gains Blood Echo": "gains:Blood Echo",
+  "Gains Blood Reinforcement": "gains:Blood Reinforcement",
+  "Gains Blood Reservoir": "gains:Blood Reservoir",
+  "Gains Bone Density": "gains:Bone Density",
+  "Gains Clouds": "gains:Clouds",
+  "Gains Consolidated Growth": "gains:Consolidated Growth",
+  "Gains Crystallized Wisdom": "gains:Crystallized Wisdom",
+  "Gains Deadly Focus": "gains:Deadly Focus",
+  "Gains Devotion": "gains:Devotion",
+  "Gains Dream Layer": "gains:Dream Layer",
+  "Gains Empowered Brush": "gains:Empowered Brush",
+  "Gains Fatal Flora": "gains:Fatal Flora",
+  "Gains Fatal Flora (Razor)": "gains:Fatal Flora (Razor)",
+  "Gains Flow": "gains:Flow",
+  "Gains Forbidden Rot Inscription": "gains:Forbidden Rot Inscription",
+  "Gains Forbidden Strike Inscription": "gains:Forbidden Strike Inscription",
+  "Gains Forbidden Ward Inscription": "gains:Forbidden Ward Inscription",
+  "Gains Fortified": "gains:Fortified",
+  "Gains Fortify Inscription": "gains:Fortify Inscription",
+  "Gains Fragrant Blossom": "gains:Fragrant Blossom",
+  "Gains Gale": "gains:Gale",
+  "Gains Golden Aura": "gains:Golden Aura",
+  "Gains Hex Inscription": "gains:Hex Inscription",
+  "Gains Iron Blossom": "gains:Iron Blossom",
+  "Gains Lunar Attunement": "gains:Lunar Attunement",
+  "Gains Magnetized Metal": "gains:Magnetized Metal",
+  "Gains Mend Inscription": "gains:Mend Inscription",
+  "Gains Merged Flame": "gains:Merged Flame",
+  "Gains Metal Fragment": "gains:Metal Fragment",
+  "Gains Metal Shard": "gains:Metal Shard",
+  "Gains Meteor": "gains:Meteor",
+  "Gains Mirrored": "gains:Mirrored",
+  "Gains Mist": "gains:Mist",
+  "Gains Momentum": "gains:Momentum",
+  "Gains Monsoon": "gains:Monsoon",
+  "Gains Moonlight": "gains:Moonlight",
+  "Gains Nightmare Layer": "gains:Nightmare Layer",
+  "Gains Qi Vial": "gains:Qi Vial",
+  "Gains Radiant Blossom": "gains:Radiant Blossom",
+  "Gains Razor Blossom": "gains:Razor Blossom",
+  "Gains Ripple Force": "gains:Ripple Force",
+  "Gains Rot": "gains:Rot",
+  "Gains Scars": "gains:Scars",
+  "Gains Shadow Sickness": "gains:Shadow Sickness",
+  "Gains Solar Attunement": "gains:Solar Attunement",
+  "Gains Sovereign Blossom": "gains:Sovereign Blossom",
+  "Gains Spectral Strike Inscription": "gains:Spectral Strike Inscription",
+  "Gains Strike Inscription": "gains:Strike Inscription",
+  "Gains Sunlight": "gains:Sunlight",
+  "Gains Thunder": "gains:Thunder",
+  "Gains Toxic Blossom": "gains:Toxic Blossom",
+  "Gains Transcendent Focus": "gains:Transcendent Focus",
+  "Gains Ward Inscription": "gains:Ward Inscription",
+  "Gains Withering Blossom": "gains:Withering Blossom",
+  "Grants Downpour": "grants:Downpour",
+  "Grants Dreambind": "grants:Dreambind",
+  "Grants Fate Thread": "grants:Fate Thread",
+  "Grants Festering Toxicity": "grants:Festering Toxicity",
+  "Grants Frostbite": "grants:Frostbite",
+  "Grants Fuel the Flame": "grants:Fuel the Flame",
+  "Grants Mark of Fleeting": "grants:Mark of Fleeting",
+  "Grants Mark of Pain": "grants:Mark of Pain",
+  "Grants Mark of Unraveling": "grants:Mark of Unraveling",
+  "Grants Scars": "grants:Scars",
+  "Grants Wandering Flame": "grants:Wandering Flame"
+};
+const techniqueIds = new Map();
+for (const entry of TECHNIQUES) {
+  const [label, id] = Array.isArray(entry) ? entry : [entry, entry];
+  techniqueIds.set(label, id);
+  document.getElementById('technique-names').append(new Option(label, label));
+}
+for (const label of Object.keys(EFFECTS)) {
+  document.getElementById('effect-names').append(new Option(label, label));
+}
+
 const listEl = document.getElementById('sprite-list');
 let nextSpriteUid = 1;
 
@@ -415,6 +760,74 @@ function imageRows(slots, framing = false) {
         </div>
       </details>` : ''}
     </div>`).join('');
+}
+
+function techniqueFields(inherits) {
+  return `
+    <details><summary>Technique poses</summary>
+      <p class="hint">Each pose needs an image and at least one filter. All selected filters must match. The first matching rule wins, so place specific techniques first.</p>
+      <p class="hint">For damaging fist techniques, choose Fist and Does damage. For Sunlight and Moonlight, choose a conversion and tick both directions.</p>
+      <p class="hint">Choose a suggested technique or type its exact ID. ${inherits ? 'These rules run before the base rules. ' : ''}If no rule matches, the usual combat pose is used.</p>
+      <div data-rules></div>
+      <button type="button" class="secondary" data-add-rule>+ Add technique pose</button>
+    </details>`;
+}
+
+function effectKey(item) {
+  const value = item.querySelector('[data-effect]').value.trim();
+  return Object.hasOwn(EFFECTS, value) ? EFFECTS[value] : value;
+}
+
+function addTechniquePose(container) {
+  const item = document.createElement('fieldset');
+  item.innerHTML = `
+    <div class="card-head">
+      <b data-order></b>
+      <button type="button" class="secondary" data-up>Move up</button>
+      <button type="button" class="secondary" data-down>Move down</button>
+      <button type="button" class="danger" data-remove>Remove rule</button>
+    </div>
+    <div class="fields">
+      <label>Technique<input type="text" data-technique list="technique-names" placeholder="Any technique"></label>
+      <label>School<select data-school>
+        <option value="">Any school</option>
+        <option value="blood">Blood</option><option value="blossom">Blossom</option>
+        <option value="fist">Fist</option><option value="cloud">Cloud</option>
+        <option value="weapon">Weapon</option><option value="celestial">Celestial</option>
+        <option value="none">Neutral</option><option value="origin">Origin</option>
+      </select></label>
+      <label>Effect<input type="text" data-effect list="effect-names" placeholder="Any effect"></label>
+    </div>
+    <label hidden><input type="checkbox" data-either> Match both conversion directions</label>
+    ${imageRows({ image: 'Technique pose' })}
+  `;
+  const either = item.querySelector('[data-either]');
+  item.querySelector('[data-effect]').oninput = () => {
+    either.parentElement.hidden = !effectKey(item).startsWith('converts:');
+    if (either.parentElement.hidden) either.checked = false;
+  };
+  const refresh = () => {
+    Array.from(container.children).forEach((rule, index) => {
+      rule.querySelector('[data-order]').textContent = 'Rule ' + (index + 1);
+      rule.querySelector('[data-up]').disabled = index === 0;
+      rule.querySelector('[data-down]').disabled = index === container.children.length - 1;
+    });
+  };
+  item.querySelector('[data-up]').onclick = () => {
+    item.previousElementSibling?.before(item);
+    refresh();
+  };
+  item.querySelector('[data-down]').onclick = () => {
+    item.nextElementSibling?.after(item);
+    refresh();
+  };
+  item.querySelector('[data-remove]').onclick = () => {
+    item.remove();
+    refresh();
+  };
+  container.append(item);
+  refresh();
+  item.querySelector('[data-technique]').focus();
 }
 
 function addOverride(container, npc = false) {
@@ -451,6 +864,7 @@ function createPack(variant = false) {
     </div>
     <h2>Portrait and combat</h2>
     ${imageRows(POSES, true)}
+    ${techniqueFields(variant)}
     <details><summary>Crafting</summary>${imageRows(CRAFTING)}</details>
     <details><summary>Dual cultivation</summary>
       ${imageRows(DUAL)}
@@ -475,6 +889,7 @@ function artFields(npc, base = false) {
     <details><summary>Combat poses</summary>
       <div data-combat>${imageRows(combatSlots, npc ? 'scale' : true)}</div>
     </details>
+    ${npc || base ? techniqueFields(!base) : ''}
     ${npc ? `<details><summary>Speech poses</summary><div data-speech>${imageRows(speechSlots)}</div></details>` : ''}`;
 }
 
@@ -546,12 +961,14 @@ function addArtCard(kind) {
 
 function readArt(section, path, jobs, npc) {
   const art = {};
+  readTechniquePoses(section, art, path, jobs);
   const rootScale = section.querySelector('[data-root-scale]');
   if (rootScale && (!rootScale.validity.valid || rootScale.valueAsNumber <= 0)) {
     throw new Error(path + ': enter a positive image scale.');
   }
   if (rootScale?.value) art.imageScale = rootScale.valueAsNumber;
   for (const input of section.querySelectorAll('[data-image]')) {
+    if (input.closest('[data-rules]')) continue;
     const key = input.dataset.image;
     const file = input.files[0];
     if (input.closest('[data-combat]')) {
@@ -645,6 +1062,10 @@ function addSprite() {
 }
 
 listEl.addEventListener('click', ({ target }) => {
+  if (target.matches('[data-add-rule]')) {
+    addTechniquePose(target.closest('details').querySelector('[data-rules]'));
+    return;
+  }
   if (!target.matches('[data-clear]')) return;
   const input = target.closest('.sprite-row').querySelector('[data-image]');
   input.value = '';
@@ -711,8 +1132,36 @@ function readOverrides(pack, path, jobs, npc = false) {
   return overrides;
 }
 
+function readTechniquePoses(section, target, path, jobs) {
+  const rules = section.querySelector('[data-rules]');
+  if (!rules?.children.length) return;
+  target.techniquePoses = Array.from(rules.children, (item, index) => {
+    const label = `${path} / technique pose ${index + 1}`;
+    const file = item.querySelector('[data-image]').files[0];
+    const technique = item.querySelector('[data-technique]').value.trim();
+    const school = item.querySelector('[data-school]').value;
+    const effect = effectKey(item);
+    if (!file) throw new Error(label + ': select an image.');
+    if (!technique && !school && !effect) throw new Error(label + ': choose a technique, school or effect.');
+    if (effect && !Object.values(EFFECTS).includes(effect) &&
+        !/^(?:(?:requires|consumes|gains|grants):.+|converts:[^:]+:[^:]+)$/.test(effect)) {
+      throw new Error(label + ': choose a suggested effect or enter an exact effect key.');
+    }
+    const rule = {};
+    if (technique) rule.technique = techniqueIds.get(technique) ?? technique;
+    if (school) rule.school = school;
+    if (effect) rule.effect = effect;
+    if (effect.startsWith('converts:') && item.querySelector('[data-either]').checked) {
+      rule.eitherDirection = true;
+    }
+    jobs.push({ target: rule, key: 'image', file, path: `${path}/technique-${index + 1}` });
+    return rule;
+  });
+}
+
 function readPack(pack, path, jobs) {
   const image = {};
+  readTechniquePoses(pack, image, path, jobs);
   const title = pack.querySelector('[data-title]').value.trim();
   const condition = pack.querySelector(':scope > .fields [data-condition]')?.value.trim();
   const flip = pack.querySelector('[data-flip]').value;
@@ -724,7 +1173,7 @@ function readPack(pack, path, jobs) {
   if (overrides.length) image.dualCultivationImageOverrides = overrides;
 
   for (const input of pack.querySelectorAll('[data-image]')) {
-    if (input.closest('[data-overrides]')) continue;
+    if (input.closest('[data-overrides], [data-rules]')) continue;
     const key = input.dataset.image;
     if (input.files.length) jobs.push({ target: image, key, file: input.files[0], path });
     if (!Object.hasOwn(POSES, key)) continue;
