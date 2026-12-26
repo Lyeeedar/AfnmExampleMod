@@ -15,6 +15,7 @@ Welcome to the documentation for modding Ascend from Nine Mountains. This site p
 - [Project Setup](guides/project-setup) - Set up your development environment and start your first mod
 - [Guides](guides/) - Step-by-step modding tutorials
 - [Core Concepts](concepts/) - Understanding game systems
+- [Game MCP server](mcp/) - Connect a local AI agent, inspect your save and use game actions
 
 ## What You'll Find Here
 
