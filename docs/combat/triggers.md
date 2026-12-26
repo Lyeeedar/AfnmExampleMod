@@ -146,6 +146,10 @@ These triggers relate to taking or dealing damage and healing.
 - **When it triggers:** Once for each school on a hit that damages health, a barrier, or both. The `damage` variable combines both amounts. Replace `<school>` with the school key. For example, a Weapon and Fist hit fires both `damageHpOrBarrier-weapon` and `damageHpOrBarrier-fist`, each with the full combined amount.
 - **Usage:** Set `trigger: 'damageHpOrBarrier-fist'` in a [buff's `triggeredBuffEffects`](buffs.md) to build stacks even against shielded opponents. A hit that removes 30 barrier and deals 20 health damage triggers once with `damage` equal to 50.
 
+### `damageReceived`
+- **When it triggers:** Once on the damaged entity for each hit that removes barrier, temporary health, or health, including self-damage. The `damage` variable gives the sum across all three.
+- **Usage:** To count hits even when defenses absorb them completely, set `trigger: 'damageReceived'` in a [buff's `triggeredBuffEffects`](buffs.md). A hit that removes 30 barrier and 20 temporary health triggers once with `damage` equal to 50.
+
 ### `takeDamage`
 - **Condition:** Triggered every time the entity receives unblocked damage from any source (after defense calculations)
 - **Usage:** Damage-based reactions, defensive responses, damage-triggered effects
