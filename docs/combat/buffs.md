@@ -312,6 +312,10 @@ Triggers at the end of each round, after all techniques have been used.
 - **`buffAmplifierEffects`** - Modifies stack count when buffs are created on self
 - **`priority`** - Controls execution order (lower numbers execute first). Buffs whose `beforeTechniqueEffects` contain a `{ kind: 'damage', damageType: 'disruption' }` effect receive an automatic priority offset of -100, so they always execute before other buffs at the same `priority` value.
 
+### Barrier Fragility
+
+To help attacks break an enemy's barrier, apply a debuff with [`buffTarget`](effects.md#bufftarget) and set `stats: { barrierFragility: { value: 20, stat: undefined } }` on the buff. Opposing hits cost the holder 20% more barrier. Multiple sources add together. The bonus doesn't multiply damage that spills through to health or apply to self-damage.
+
 ## Scaling Fields
 
 The `stats` field on a buff uses `Scaling` objects to define stat bonuses. Beyond basic `value` and `stat`, the following fields control how those bonuses are modified:

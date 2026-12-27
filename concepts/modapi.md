@@ -122,10 +122,11 @@ window.modAPI.actions.addToSectShop(myRareItem, 1, 'coreFormation', 2.0, 'honour
 
 ```typescript
 window.modAPI.actions.addCharacter(character: Character)
-window.modAPI.actions.addBirthBackground(background: Background)
-window.modAPI.actions.addChildBackground(background: Background)
-window.modAPI.actions.addTeenBackground(background: Background)
+window.modAPI.actions.addChildBackground(background: Background, glyph?: React.ReactNode)
+window.modAPI.actions.addStartingTreasure(treasure: StartingTreasure)
 ```
+
+Use `addChildBackground` for a selectable childhood and `addStartingTreasure` for a starting item bundle. See [Add a character creation choice](../docs/advanced-mods/best-practices.md#add-a-character-creation-choice) for the fields and examples.
 
 ### Cultivation Content
 

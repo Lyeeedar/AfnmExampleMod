@@ -107,6 +107,8 @@ window.modAPI.actions.overrideLifeformVisuals('Peakling', { image: idle });
 
 Omitted fields keep their current artwork. Supply `portrait` separately or replace a combat pose with `supportImage`, `defensiveImage`, `utilityImage`, `aggressiveImage`, `offensiveImage`, or `hitImage`. Each pose replaces the whole entry, so include any scale and offset you want to keep.
 
+To use a special pose for certain techniques, supply an ordered `techniquePoses` array. Each rule needs an image and at least one filter. The first rule matching all its filters wins, so put exact `technique` names before broader rules. For example, with `punch` imported from your assets, `techniquePoses: [{ school: 'fist', effect: 'effect:damage', image: punch }]` selects that image for damaging Fist techniques. Supplying the array replaces the species' rules. Test with a figment using species artwork, since a custom combat image pack replaces it.
+
 For human forms, put the same fields under `worldImages.male` or `worldImages.female`. Check the species entry first. An unknown species or supplying `worldImages` for a species without human forms throws an error.
 
 ### World Aspects
