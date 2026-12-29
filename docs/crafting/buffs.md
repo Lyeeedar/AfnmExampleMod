@@ -133,6 +133,13 @@ Buffs modify these key statistics:
 - **Perfection Boost** (`perfectionBoost`) - Multiplies perfection gains (1 + boost/100)
 - **Stability Boost** (`stabilityBoost`) - Multiplies stability gains and losses; does not affect costs (1 + boost/100)
 - **Qi Boost** (`qiBoost`) - Multiplies qi pool gains and restoration; does not affect costs (1 + boost/100)
+- **Production** (`production`) - Increases a batch of more than one item by a percentage after perfection adjusts the quantity. The game rounds down and treats negative Production as zero.
+
+### Increase batch yield with a reagent
+
+Register a `CraftingReagentItem` with `window.modAPI.actions.addItem`. In its `effects` array, use `{ kind: 'createBuff', buff: yieldBuff, stacks: { value: 1, stat: undefined } }` with a [crafting buff](#buff-structure) whose `stats` include `production: { value: 25, stat: undefined }`. If total Production is 25 when the manual craft finishes, a batch of six yields seven items. A single item stays single.
+
+To limit the reagent to lower-tier [recipes](recipes.md), set `maximumRecipeRealm` on the reagent. For example, `maximumRecipeRealm: 'meridianOpening'` allows Body Forging and Meridian Opening recipes. With a limit, mundane recipes are excluded and `'any'` counts as Body Forging. Omit the field to allow every realm.
 
 ## Quality Cap Buffs
 

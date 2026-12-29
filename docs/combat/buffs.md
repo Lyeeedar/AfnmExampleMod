@@ -41,6 +41,8 @@ interface Buff {
   combatImage?: BuffCombatImage; // Visual effects during combat
 
   // Combat properties
+  cannotGainBarrier?: boolean; // Block new barrier gains
+  cannotGainTemporaryHealth?: boolean; // Block new temporary health gains
   stats: Partial<Record<CombatStatistic, Scaling>> | undefined; // Passive stat modifications
   type?: 'origin' | TechniqueElement | RealTechniqueElement[]; // Element type for enhancement/affinity (single school, array for hybrid, or origin)
   noneType?: string; // Subtype for techniques with no element
@@ -53,6 +55,7 @@ interface Buff {
   onRoundStartEffects?: BuffEffect[]; // Start of each round
   beforeTechniqueEffects?: BuffEffect[]; // Before each technique
   afterTechniqueEffects?: BuffEffect[]; // After each technique
+  onConsumedEffects?: BuffEffect[]; // Once per consumption
   onStackGainEffects?: BuffEffect[]; // When gaining stacks
   onRoundEffects?: BuffEffect[]; // End of each round
 
@@ -168,6 +171,8 @@ interface Buff {
   _staticHash?: number;
 }
 ```
+
+To give an offensive stance a defensive drawback, apply a buff with `buffSelf` and set `cannotGainBarrier: true`, `cannotGainTemporaryHealth: true`, or both on the buff. Each flag blocks positive gains of that defense while the buff is active. Existing amounts remain in place.
 
 ## Element Boost Stats
 
@@ -297,6 +302,10 @@ Triggers after each technique use.
 ### `onStackGainEffects`
 
 Triggers when this buff gains stacks.
+
+### `onConsumedEffects`
+
+Use this array to reward spending stacks with [`consumeSelf`](effects.md#consumeself). The effects run once after a positive number of stacks is consumed, even if none remain. Negation and instant consumption skip them. Use `count` for the number actually spent. For example, `onConsumedEffects: [{ kind: 'temporaryHealth', amount: { value: 5, stat: undefined, scaling: 'count' } }]` grants 15 base temporary health when you spend three stacks.
 
 ### `onRoundEffects`
 
