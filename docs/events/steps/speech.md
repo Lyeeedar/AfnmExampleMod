@@ -16,6 +16,7 @@ Creates character dialogue by displaying text attributed to a specific character
 ```typescript
 interface SpeechStep {
   kind: 'speech';
+  backdrop?: 'innerPromotion' | 'corePromotion';
   condition?: string;
   character: string;
   pose?: SpeechPose;
@@ -31,6 +32,8 @@ interface SpeechStep {
 **`character`** - Name of the speaking character. Must match the character name as defined in your mod.
 
 **`text`** - The dialogue content. Supports HTML formatting and templates like `{forename}`, `{surname}`, `{fullname}`, and gender-specific text using `{male option|female option}`.
+
+**`backdrop`** _(optional)_ - Set `backdrop: 'innerPromotion'` for the Inner Disciple ceremony or `'corePromotion'` for the Core Disciple ceremony. Omit it to use the location image. Repeat the value on each speech and [text](text.md) step that should show the ceremony.
 
 **`condition`** _(optional)_ - Flag expression that must evaluate to true for the speech to occur.
 

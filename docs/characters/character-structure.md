@@ -16,6 +16,7 @@ For an NPC with a `sparInteraction`, set `isGeneric: true` on the `Character` to
 ```typescript
 interface Character {
   name: string; // Unique identifier
+  talkLocation?: string;
   isGeneric?: boolean; // Set true for generic sparring partners, even those with personal names
   battleLoadout?: BattleArtLoadout; // Authored army-battle arts, equipped according to the character's current rank or realm
   displayName?: Translatable; // Optional display name (localisation key or plain string)
@@ -73,6 +74,8 @@ interface Character {
   }[];
 }
 ```
+
+To stage Talk conversations in a fixed setting, set `talkLocation` to a registered location name, for example `talkLocation: "First Mountain - Forgelord's Workshop"`. This sets the event location for regular Talk interactions and `speakToCharacter` quest conversations. Omit it to use the current location. For a ceremony image on a single line, use [the speech step's `backdrop`](../events/steps/speech.md#properties).
 
 ## Dialogue Poses
 
