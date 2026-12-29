@@ -24,7 +24,7 @@ Optional key used for triggered effects system.
 
 ### `damage`
 
-Deals damage to the enemy.
+Deals damage to the enemy. For a technique, set `canCrit: true` to let each hit roll for a critical hit even with a flat amount such as `amount: { value: 50, stat: undefined }`. Damage based on `power` or `artefactpower` remains eligible even with `canCrit: false`.
 
 ```typescript
 { kind: 'damage', amount: { value: 1, stat: 'power' }, hits: { value: 3, stat: undefined }, damageType: 'true', scalesCrit: true }
@@ -523,7 +523,7 @@ Social statistics:
 
 ### `scalesCrit` — Crit Eligibility Without Power Scaling
 
-By default, a damage effect only rolls crit (and applies the buff's `statChanges.overcrit` re-roll chain) when `amount.stat` is `power` or `artefactpower`. The `scalesCrit` flag lets damage that uses a custom `eqn` opt into crit without reapplying power-scaled boosts that already affected the original hit.
+For technique damage, see [`canCrit`](#damage). By default, a buff damage effect only rolls crit (and applies the buff's `statChanges.overcrit` re-roll chain) when `amount.stat` is `power` or `artefactpower`. The `scalesCrit` flag lets damage that uses a custom `eqn` opt into crit without reapplying power-scaled boosts that already affected the original hit.
 
 ```typescript
 // Stored-damage release: full value already computed, opt into crit only
