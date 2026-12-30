@@ -9,6 +9,7 @@ const outfile = resolve(
 );
 await build({
   ...runtimeBuildOptions,
+  loader: { ...runtimeBuildOptions.loader, '.bin': 'dataurl' },
   entryPoints: ['scripts/respec.test.mjs'],
   banner: { js: 'import.meta.glob=()=>({});' },
   external: [

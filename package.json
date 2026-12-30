@@ -1,6 +1,6 @@
 {
   "name": "respec-character",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Reassign stats and cultivation choices for the loaded character.",
   "author": {
     "name": "Lyeee"
