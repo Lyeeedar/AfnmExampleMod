@@ -9,7 +9,7 @@ description: 'Move player to different location'
 
 # Change Location Step
 
-Moves the player to a different location on the world map.
+Sets the event's [location and background](../../locations/location-structure.md#visual-properties). Set `updatePlayerLocation: true` to move the player there too.
 
 ## Interface
 
@@ -18,6 +18,7 @@ interface ChangeLocationStep {
   kind: 'location';
   condition?: string;
   location: string;
+  onlyAtLocation?: string;
   updatePlayerLocation?: boolean;
 }
 ```
@@ -29,6 +30,8 @@ interface ChangeLocationStep {
 **`location`** - Name of destination location.
 
 **`condition`** _(optional)_ - Flag expression that must evaluate to true for the step to execute.
+
+**`onlyAtLocation`** _(optional)_ - Run this step only if the player's current map location matches this name. For example, use `onlyAtLocation: 'Shen Henda City'` to switch to a training yard only when the player is in that city. An earlier change to the event setting alone does not affect this check. A mismatch skips both the setting change and any player movement.
 
 **`updatePlayerLocation`** _(optional)_ - Whether to update the player's current location.
 
