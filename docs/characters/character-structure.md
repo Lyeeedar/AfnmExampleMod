@@ -75,7 +75,7 @@ interface Character {
 }
 ```
 
-To stage Talk conversations in a fixed setting, set `talkLocation` to a registered location name, for example `talkLocation: "First Mountain - Forgelord's Workshop"`. This sets the event location for regular Talk interactions and `speakToCharacter` quest conversations. Omit it to use the current location. For a ceremony image on a single line, use [the speech step's `backdrop`](../events/steps/speech.md#properties).
+To stage Talk conversations in a fixed setting, set `talkLocation` to a registered location name, for example `talkLocation: "First Mountain - Forgelord's Workshop"`. This sets the event location for regular Talk interactions and `speakToCharacter` quest conversations. Omit it to use the current location. To show a ceremony during a conversation, insert a [location step before the ceremony dialogue](../events/steps/speech.md#properties) and another to restore the conversation setting afterwards.
 
 ## Dialogue Poses
 

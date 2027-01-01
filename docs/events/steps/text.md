@@ -16,7 +16,6 @@ Displays narrative text, descriptions, and atmospheric details to create immersi
 ```typescript
 interface TextStep {
   kind: 'text';
-  backdrop?: 'innerPromotion' | 'corePromotion';
   condition?: string;
   text: string;
   sfx?: SoundEffectName;
@@ -29,7 +28,7 @@ interface TextStep {
 
 **`text`** - The content to display. Supports HTML formatting and templates like `{forename}`, `{surname}`, `{fullname}`, and gender-specific text using `{male option|female option}`.
 
-**`backdrop`** _(optional)_ - Set `backdrop: 'innerPromotion'` for the Inner Disciple ceremony or `'corePromotion'` for the Core Disciple ceremony. Omit it to use the location image. Repeat the value on each text and [speech](speech.md) step that should show the ceremony.
+To show a ceremony background, insert a [location step](changelocation.md) before the first ceremony line, for example `{ kind: 'location', location: 'Third Mountain - Inner Disciple Promotion' }`. For the Core Disciple ceremony, use `'Third Mountain - Core Disciple Promotion'`. Omit `updatePlayerLocation` to keep the player in place. The setting applies to subsequent text and [speech](speech.md) until you set another location or the event ends.
 
 **`condition`** _(optional)_ - Flag expression that must evaluate to true for the step to execute.
 
