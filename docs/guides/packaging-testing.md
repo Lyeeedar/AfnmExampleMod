@@ -46,6 +46,8 @@ If the build cannot resolve an image, check the import path relative to the sour
 2. Copy the built archive directly into `mods/`. Use a lowercase `.zip` extension and leave the archive intact. The local scan checks files directly inside `mods/`.
 3. Start the game and make sure the local mod is enabled. When iterating, keep one copy of your test mod in `mods/`. If you change the package version, remove the older ZIP before restarting so the loader finds only the intended build.
 
+The mod manager opens when it finds a new ZIP. If you replace an enabled ZIP at the same path, the game normally loads it on restart using your saved settings. If startup stops before the main menu, restart and disable the test mod in the recovery prompt to check whether the game starts without it.
+
 ## Testing Your Mod In-Game
 
 1. Use a test save that meets the requirements you authored. For content that runs at character creation, test with a fresh character.
