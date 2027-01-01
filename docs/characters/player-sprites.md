@@ -41,9 +41,41 @@ interface PlayerSprite {
 
 For new sprites, use `image: EntityImage`. Its base pose key is `idle`, and all pose fields are optional. The pack also accepts per-pose scale/offset fields and `variants: ImagePack[]`.
 
-Variants are evaluated in order; the first non-zero or empty `condition` wins. Missing poses inherit from the base pack. Combat and crafting variants can use live variables such as `hp`, `maxhp`, `pool`, and `stability`, as well as game flags.
+The first variant with a non-zero or empty `condition` wins. Missing poses inherit from the base pack. In the Simple Image Mod Creator, open **Conditional variants** and choose a suggested condition or enter your own. Names are case-sensitive. Put the most specific conditions first.
 
 To correct the facing of a pose set in combat and events, set `flipX: true` on your registered sprite's `image`. This mirrors the pose pack horizontally, including poses filled by fallback. Omit the field to keep the art's original orientation. A matching variant inherits the base setting unless it supplies its own `flipX`. For example, with `image.flipX: true`, set `flipX: false` on a variant whose art already faces the intended direction. Select the sprite and check both packs in combat if your variant changes the facing.
+
+## Crafting poses and framing
+
+In **Crafting**, set **Crafting idle** to show a seated pose between actions. Leave it empty to use the ordinary idle image. The four action slots still fall back to their corresponding combat poses. Open **Adjust framing** on any of the five slots to change its scale and position. A negative Y offset raises the sprite above the cauldron.
+
+For example, this pack raises the resting pose by 60 pixels and changes it when stability falls below half. The variant inherits the offset.
+
+```typescript
+const image = {
+  idle: standingImage,
+  craftingIdle: seatedImage,
+  craftingIdleOffset: { x: 0, y: -60 },
+  craftingRefine: refineImage,
+  craftingRefineScale: 1.1,
+  variants: [
+    { condition: 'stability < maxstability / 2', craftingIdle: worriedImage },
+  ],
+};
+```
+
+## Conditions for both minigames
+
+These expressions use the current recipe or session. A missing variable reads as zero, so check for a positive target when using `>=` to keep a variant from matching outside its minigame.
+
+| Change the sprite when | Condition |
+| --- | --- |
+| Completion reaches half the target | `maxcompletion > 0 && completion >= maxcompletion / 2` |
+| Perfection reaches half the target | `maxperfection > 0 && perfection >= maxperfection / 2` |
+| Stability drops below half | `stability < maxstability / 2` |
+| Satisfaction reaches half the target | `maxSatisfaction > 0 && satisfaction >= maxSatisfaction / 2` |
+| Pain exceeds the partner's threshold | `pain > painThreshold` |
+| Energy drops below half | `energy < maxEnergy / 2` |
 
 ## Give a Player Sprite a Dual Cultivation Pose
 

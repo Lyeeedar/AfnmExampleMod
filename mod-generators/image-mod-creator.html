@@ -114,6 +114,8 @@
   <datalist id="lifeform-names"></datalist>
   <datalist id="technique-names"></datalist>
   <datalist id="effect-names"></datalist>
+  <datalist id="pose-conditions"></datalist>
+  <datalist id="dual-conditions"></datalist>
   <div class="fields" id="add-controls">
     <button id="add-sprite" type="button" class="secondary">+ Player sprite</button>
     <button id="add-npc" type="button" class="secondary">+ NPC art</button>
@@ -134,6 +136,7 @@ const POSES = {
   hit: 'Hit', offensive: 'Offensive', support: 'Support', utility: 'Utility',
 };
 const CRAFTING = {
+  craftingIdle: 'Crafting idle',
   craftingSupport: 'Support', craftingStabilize: 'Stabilize',
   craftingRefine: 'Refine', craftingFusion: 'Fusion',
 };
@@ -141,6 +144,23 @@ const DUAL = {
   dualCultivationIdle: 'Idle', dualCultivationSatisfaction: 'Giving satisfaction',
   dualCultivationPain: 'Giving pain',
 };
+const dualConditions = {
+  'At least half satisfaction': 'maxSatisfaction > 0 && satisfaction >= maxSatisfaction / 2',
+  'Pain above threshold': 'pain > painThreshold',
+  'Below half energy': 'energy < maxEnergy / 2',
+};
+const poseConditions = {
+  'Below half health': 'hp < maxhp / 2',
+  'At least half completion': 'maxcompletion > 0 && completion >= maxcompletion / 2',
+  'At least half perfection': 'maxperfection > 0 && perfection >= maxperfection / 2',
+  'Below half stability': 'stability < maxstability / 2',
+  ...dualConditions,
+};
+for (const [id, suggestions] of [['pose-conditions', poseConditions], ['dual-conditions', dualConditions]]) {
+  const list = document.getElementById(id);
+  for (const [label, expression] of Object.entries(suggestions)) list.append(new Option(label, expression));
+}
+const dualHint = `<p class="hint">Choose a condition or write one using <code>satisfaction</code>, <code>maxSatisfaction</code>, <code>pain</code>, <code>painThreshold</code>, <code>energy</code> or <code>maxEnergy</code>. For example, <code>energy &lt; maxEnergy / 2</code> matches below half energy.</p>`;
 
 // Built-in targets are suggestions. Mods can register additional names.
 const CHARACTERS = {
@@ -836,7 +856,7 @@ function addOverride(container, npc = false) {
     <legend>Dual cultivation override</legend>
     <button type="button" class="danger" data-remove>Remove override</button>
     <div class="fields">
-      <label>Condition<input type="text" data-condition placeholder="Always"></label>
+      <label>Condition<input type="text" data-condition list="dual-conditions" placeholder="Always"></label>
       <label>Last used technique ID<input type="text" data-technique placeholder="Any"></label>
     </div>
     ${imageRows({ image: 'Idle', satisfaction: npc ? 'Receiving satisfaction' : 'Giving satisfaction', pain: npc ? 'Receiving pain' : 'Giving pain' })}
@@ -854,7 +874,7 @@ function createPack(variant = false) {
     </div>` : ''}
     <div class="fields">
       <label>Pack title (optional)<input type="text" data-title></label>
-      ${variant ? '<label>Condition<input type="text" data-condition placeholder="hp < maxhp / 2"></label>' : ''}
+      ${variant ? '<label>Condition<input type="text" data-condition list="pose-conditions" placeholder="Select or enter an expression"></label>' : ''}
       <label>Mirror horizontally
         <select data-flip>
           <option value="">${variant ? 'Inherit' : 'Default (off)'}</option>
@@ -865,9 +885,14 @@ function createPack(variant = false) {
     <h2>Portrait and combat</h2>
     ${imageRows(POSES, true)}
     ${techniqueFields(variant)}
-    <details><summary>Crafting</summary>${imageRows(CRAFTING)}</details>
+    <details><summary>Crafting</summary>
+      <p class="hint">Crafting idle replaces the usual idle pose between actions. Use a negative Y offset to raise a seated sprite above the cauldron.</p>
+      <p class="hint">To change poses during a recipe, add a conditional variant using <code>completion</code>, <code>perfection</code> or <code>stability</code>. For example, <code>stability &lt; maxstability / 2</code> matches below half stability.</p>
+      ${imageRows(CRAFTING, true)}
+    </details>
     <details><summary>Dual cultivation</summary>
       ${imageRows(DUAL)}
+      ${dualHint}
       <p class="hint">The last matching override wins. Leave both filters blank to match every time.</p>
       <div data-overrides></div>
       <button type="button" class="secondary" data-add-override>+ Add override</button>
@@ -914,6 +939,7 @@ function addArtCard(kind) {
         <button type="button" class="secondary" data-add-variant>+ Add costume</button>
       </details>
       <details><summary>Dual cultivation</summary>
+        ${dualHint}
         <p class="hint">The last matching override wins. Leave both filters blank for a default. Add more specific overrides after it.</p>
         <div data-overrides></div>
         <button type="button" class="secondary" data-add-override>+ Add override</button>
@@ -1046,6 +1072,7 @@ function addSprite() {
     <div data-base></div>
     <details><summary>Conditional variants</summary>
       <p class="hint">The first matching variant wins. Blank conditions always match. Omitted fields inherit the base pack.</p>
+      <p class="hint">Choose a combat, crafting or dual cultivation condition, then edit the threshold. Put more specific conditions first. Variable names are case-sensitive.</p>
       <div data-variants></div>
       <button type="button" class="secondary" data-add-variant>+ Add variant</button>
     </details>
@@ -1176,7 +1203,7 @@ function readPack(pack, path, jobs) {
     if (input.closest('[data-overrides], [data-rules]')) continue;
     const key = input.dataset.image;
     if (input.files.length) jobs.push({ target: image, key, file: input.files[0], path });
-    if (!Object.hasOwn(POSES, key)) continue;
+    if (!Object.hasOwn(POSES, key) && !Object.hasOwn(CRAFTING, key)) continue;
     const row = input.closest('.sprite-row');
     const scale = row.querySelector('[data-scale]');
     const x = row.querySelector('[data-x]');
