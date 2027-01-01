@@ -30,6 +30,7 @@ Comprehensive documentation for every type of event step available in AFNM. Each
 - **[Add Item Step](additem)** - Give items to player
 - **[Remove Item Step](removeitem)** - Remove items from player
 - **[Replace Item Step](replaceitem)** - Transform one item into another
+- **Restore hidden potential** - Add a `raiseHiddenPotential` step to let the player choose an inventory or equipped item. Supply `description` for the prompt and an exclusive `maxStars` limit. For example, `maxStars: 4` accepts items with 1–3 stars of Harmony quality and no remaining hidden potential. The step restores one point of potential without changing quality. To charge for the service, set `costItem` to an object with `name` and `amount`. Supply both step arrays. `success` runs after the upgrade and payment, while `cancel` runs without charging if the player cancels, the selection is invalid, or payment fails.
 - **[Money Step](money)** - Modify spirit stones
 - **[Qi Step](qi)** - Adjust qi reserves
 - **[Drop Item Step](dropitem)** - Random item selection from pools
