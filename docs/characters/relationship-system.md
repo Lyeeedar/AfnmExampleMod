@@ -477,6 +477,7 @@ To give the partner a session-specific idle pose or technique reactions, see [Gi
 
 ```typescript
 interface DualCultivationDefinition {
+  afterSpar?: { chance: number; victory: EventStep[]; defeat: EventStep[] };
   condition: string; // Additional requirements
   traits: IntimateTrait[]; // Required traits for success
   intro: EventStep[]; // Initiation dialogue
@@ -484,6 +485,10 @@ interface DualCultivationDefinition {
   failure: EventStep[]; // Failed attempt
 }
 ```
+
+To offer dual cultivation after a `sparInteraction`, set `afterSpar` on the current relationship level's `dualCultivation`. The game rolls once when the spar starts if `condition` passes and the partner's dual cultivation cooldown has expired. For example, `chance: 0.25` gives a 25% chance. On a successful roll, the matching `victory` or `defeat` steps run after the spar's outcome steps and before stance learning. Use an empty array for an outcome that should never offer the invitation.
+
+Put a [dual cultivation step](../events/steps/dualcultivation.md) in the acceptance branch of your invitation. Set `cooldownMonths: 3` on that step to start the partner's three-month cooldown only when the session begins. Omit it to leave the cooldown unchanged.
 
 ### Intimate Traits
 
