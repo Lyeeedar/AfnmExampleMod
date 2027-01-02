@@ -27,14 +27,14 @@ The name field serves as the location unique identifier throughout the game. Use
 
 ```typescript
 image: string;                    // Background image path
-eventBackground?: string;         // Background image for events
+eventBackground?: string | { condition: string; image: string };         // Background image for events
 icon: string;                     // Map icon image path
 screenEffect: ScreenEffectType;   // Visual atmosphere effect
 locationArt?: string;             // Isometric scene image path (generated art)
 locationArtOverride?: { condition: string; image: string }[]; // Conditional scene artwork
 ```
 
-To show a closer view during dialogue, set `eventBackground` to the image path for that view. Events use `image` when you omit it. Use a [location step](../events/steps/changelocation.md) to switch settings within an event.
+To show a closer view during dialogue, set `eventBackground` to the image path for that view. To change the view after a repair, set `eventBackground: { condition: 'myModBridgeRepaired == 1', image: repairedView }` and set the [flag](../concepts/flags.md) when the repair succeeds. Events use the location's `image` when the condition is false or you omit `eventBackground`. Use a [location step](../events/steps/changelocation.md) to switch settings within an event.
 
 Set `screenEffect` on your `GameLocation` before [registering it](#registering-locations). It selects an ambient visual overlay for the location background, so choose one that fits your artwork. It does not change encounters or apply combat effects. Supported values are:
 

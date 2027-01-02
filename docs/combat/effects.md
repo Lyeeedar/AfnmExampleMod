@@ -62,6 +62,12 @@ Deals damage to yourself. Use this effect to give a technique or buff a health c
 
 ## Healing and Protection
 
+### `consumeBarrier` and `consumeTempHp`
+
+Use `consumeBarrier` to spend the technique user's barrier or `consumeTempHp` to spend temporary health. In a buff's [afterTechniqueEffects](buffs.md#aftertechniqueeffects), the buff holder pays instead. The game rounds the [Scaling](../concepts/scaling.md) amount down to whole points and takes at most what is available. A shortfall costs no HP and does not prevent later effects from running.
+
+For example, put `{ kind: 'consumeBarrier', amount: { value: 20, stat: undefined } }` in a [technique's](techniques.md) `effects` to drain up to 20 barrier. A user with 12 barrier spends all 12.
+
 ### `heal`
 
 Restores health.

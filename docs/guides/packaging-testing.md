@@ -31,6 +31,8 @@ mystic-tea-cultivation-1.0.0.zip
 
 The loader reads `mod.js` from the root of the ZIP. If you package the build output yourself, put `mod.js` and its companion directories directly at the archive root. A ZIP containing an outer project directory will fail to load.
 
+To give your mod a manager icon, import an image in `src/mod.ts` (for example, `import modIcon from '../assets/my-icon.png'`) and add `icon: modIcon` to the object returned by `getMetadata()`. The template packages the image under `assets/` and supplies the required `mod://` URL. After loading the mod, check its manager entry. An available preview screenshot takes precedence over the icon.
+
 If the build cannot resolve an image, check the import path relative to the source file that imports it. If the build reports TypeScript errors, resolve them before copying a ZIP from `builds/`, since that folder may still contain an earlier build.
 
 ## Installing Your Mod for Testing
